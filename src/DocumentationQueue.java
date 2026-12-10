@@ -93,7 +93,7 @@ public class DocumentationQueue
             tail.next = newNode;
             tail = newNode;
         }
-
+        
         size++;
     }
 
