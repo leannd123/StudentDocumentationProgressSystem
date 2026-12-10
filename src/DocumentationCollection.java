@@ -5,7 +5,7 @@
  * removing, displaying, and summarizing records.
  *
  * @author LeAnn Johnson
- * @version 3.0
+ * @version 4.0
  */
 public class DocumentationCollection
 {
@@ -123,10 +123,12 @@ public class DocumentationCollection
 
     /**
      * Removes a documentation record and shifts the remaining
-     * records to maintain their original order.
+     * records to maintain their original order. A record that is
+     * waiting in the review queue cannot be removed.
      *
      * @param documentationId the ID of the record to remove
      * @return true if removed, or false if the ID is not found
+     * @throws IllegalStateException if the record is PENDING review
      */
     public boolean remove(int documentationId)
     {
@@ -135,6 +137,12 @@ public class DocumentationCollection
         if (index == -1)
         {
             return false;
+        }
+
+        if (records[index].getReviewStatus() == ReviewStatus.PENDING)
+        {
+            throw new IllegalStateException(
+                "Cannot remove a record that is waiting for review");
         }
 
         for (int i = index; i < size - 1; i++)
