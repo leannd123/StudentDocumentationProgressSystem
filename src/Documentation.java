@@ -1,3 +1,11 @@
+
+/**
+ * Represents a student observation record containing
+ * information about learning and development.
+ *
+ * @author LeAnn Johnson
+ * @version 3.0
+ */
 public class Documentation
 {
     private final int documentationId;
@@ -9,6 +17,20 @@ public class Documentation
     private int rating;
     private String mediaReference;
 
+    /**
+     * Creates a documentation record with validated information.
+     *
+     * @param documentationId the unique documentation ID
+     * @param student the student being observed
+     * @param contentArea the learning area being documented
+     * @param date the date of the observation
+     * @param skill the skill being observed
+     * @param notes the observation notes
+     * @param rating the rating between 1 and 10
+     * @param mediaReference an optional picture or video reference
+     * @throws IllegalArgumentException if required information
+     *         is missing or the ID or rating is invalid
+     */
     public Documentation(int documentationId, Student student,
                          ContentArea contentArea, String date,
                          String skill, String notes, int rating,
@@ -59,46 +81,76 @@ public class Documentation
         this.mediaReference = mediaReference;
     }
 
+    /**
+     * @return the documentation ID
+     */
     public int getDocumentationId()
     {
         return documentationId;
     }
 
+    /**
+     * @return the student associated with the record
+     */
     public Student getStudent()
     {
         return student;
     }
 
+    /**
+     * @return the content area associated with the record
+     */
     public ContentArea getContentArea()
     {
         return contentArea;
     }
 
+    /**
+     * @return the observation date
+     */
     public String getDate()
     {
         return date;
     }
 
+    /**
+     * @return the skill being documented
+     */
     public String getSkill()
     {
         return skill;
     }
 
+    /**
+     * @return the observation notes
+     */
     public String getNotes()
     {
         return notes;
     }
 
+    /**
+     * @return the current rating between 1 and 10
+     */
     public int getRating()
     {
         return rating;
     }
 
+    /**
+     * @return the optional media reference, which may be null
+     */
     public String getMediaReference()
     {
         return mediaReference;
     }
 
+    /**
+     * Updates the observation date.
+     *
+     * @param date the new observation date
+     * @throws IllegalArgumentException if the date is null or blank
+     */
     public void setDate(String date)
     {
         if (date == null || date.isBlank())
@@ -109,6 +161,12 @@ public class Documentation
         this.date = date;
     }
 
+    /**
+     * Updates the skill being documented.
+     *
+     * @param skill the new skill
+     * @throws IllegalArgumentException if the skill is null or blank
+     */
     public void setSkill(String skill)
     {
         if (skill == null || skill.isBlank())
@@ -119,6 +177,12 @@ public class Documentation
         this.skill = skill;
     }
 
+    /**
+     * Updates the observation notes.
+     *
+     * @param notes the new observation notes
+     * @throws IllegalArgumentException if the notes are null or blank
+     */
     public void setNotes(String notes)
     {
         if (notes == null || notes.isBlank())
@@ -129,6 +193,13 @@ public class Documentation
         this.notes = notes;
     }
 
+    /**
+     * Updates the documentation rating after validating its range.
+     *
+     * @param rating the new rating between 1 and 10
+     * @throws IllegalArgumentException if the rating is outside
+     *         the range of 1 to 10
+     */
     public void setRating(int rating)
     {
         if (rating < 1 || rating > 10)
@@ -138,15 +209,28 @@ public class Documentation
 
         this.rating = rating;
     }
-        public void setMediaReference(String mediaReference)
+
+    /**
+     * Updates the optional media reference.
+     *
+     * @param mediaReference the new media reference, or null
+     *        if no media is associated with the record
+     */
+    public void setMediaReference(String mediaReference)
     {
         this.mediaReference = mediaReference;
     }
+
+    /**
+     * Returns a readable summary of the documentation record.
+     *
+     * @return the documentation ID, student name, and content area name
+     */
     @Override
-public String toString()
-{
-    return "Documentation ID: " + documentationId
-        + ", Student: " + student.getName()
-        + ", Content Area: " + contentArea.getName();
-}
+    public String toString()
+    {
+        return "Documentation ID: " + documentationId
+            + ", Student: " + student.getName()
+            + ", Content Area: " + contentArea.getName();
+    }
 }
