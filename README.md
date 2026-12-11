@@ -253,6 +253,9 @@ The BlueJ terminal will display the application demonstration, including:
 - [Review Service Test Results](docs/Milestone4_ReviewServiceTestResults.png)
 - [All Test Results](docs/Milestone4_AllTestResults.png)
 - [Application Output](docs/Milestone4_ApplicationOutput.txt)
+- [Milestone 4 Report](docs/Milestone4Report_Final.docx)
+- [Compilation Evidence](docs/Milestone4_Compilation.png)
+- [Compilation Confirmation](docs/Milestone4_CompilationConfirmation.png)
 
 ## Milestone 3 Documentation
 
