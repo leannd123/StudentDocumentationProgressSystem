@@ -294,7 +294,7 @@ Future development may include:
 
 ## AI-Use Disclosure
 
-I used ChatGPT to help me understand queue concepts, review my workflow for potential edge cases, suggest test conditions, and review my complexity analysis for accuracy and clarity. I tested the application in BlueJ, where all 46 automated tests passed.
+I used ChatGPT to help me understand queue concepts, identify potential edge cases in my workflow, suggest test conditions, and check my complexity analysis for accuracy and clarity. I wrote and verified the final implementation myself and tested the application in BlueJ, where all 46 automated tests passed.
 
 ## Author
 
