@@ -74,7 +74,8 @@ public final class DocumentationSorter
             sorted[position + 1] = key;
         }
 
-        return new DocumentationSortResult(sorted, comparisons, moves);
+        // Insertion sort is not recursive: the only level is the first call.
+        return new DocumentationSortResult(sorted, comparisons, moves, 1);
     }
 
     /**
@@ -87,7 +88,8 @@ public final class DocumentationSorter
      * call stack space of about log n, which is proportional to n overall.
      * The copy of the input is also proportional to n. moves counts copies
      * into the helper array and writes back, including a record that is
-     * copied to the same index it already had.</p>
+     * copied to the same index it already had. maximumDepth is the deepest
+     * recursive call (the first call is level 1).</p>
      *
      * @param records    the records to sort; not changed
      * @param comparator the ordering rule
@@ -101,11 +103,12 @@ public final class DocumentationSorter
     {
         Documentation[] sorted = checkedCopy(records, comparator);
         Documentation[] helper = new Documentation[sorted.length];
-        long[] counts = new long[2];   // [0] comparisons, [1] moves
+        long[] counts = new long[3];   // [0] comparisons, [1] moves, [2] depth
 
-        mergeSort(sorted, helper, comparator, 0, sorted.length - 1, counts);
+        mergeSort(sorted, helper, comparator, 0, sorted.length - 1, 1, counts);
 
-        return new DocumentationSortResult(sorted, counts[0], counts[1]);
+        return new DocumentationSortResult(
+            sorted, counts[0], counts[1], (int) counts[2]);
     }
 
     private static void mergeSort(
@@ -114,8 +117,11 @@ public final class DocumentationSorter
             Comparator<Documentation> comparator,
             int left,
             int right,
+            int depth,
             long[] counts)
     {
+        counts[2] = Math.max(counts[2], depth);
+
         if (left >= right)
         {
             return;
@@ -123,8 +129,8 @@ public final class DocumentationSorter
 
         int middle = left + (right - left) / 2;
 
-        mergeSort(values, helper, comparator, left, middle, counts);
-        mergeSort(values, helper, comparator, middle + 1, right, counts);
+        mergeSort(values, helper, comparator, left, middle, depth + 1, counts);
+        mergeSort(values, helper, comparator, middle + 1, right, depth + 1, counts);
         merge(values, helper, comparator, left, middle, right, counts);
     }
 
