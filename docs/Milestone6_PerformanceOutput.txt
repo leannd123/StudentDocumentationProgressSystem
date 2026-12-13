@@ -1,0 +1,267 @@
+Project: Student Documentation & Progress System
+Current Stage: Milestone 6
+Linear Workflow Processing: Documentation Review Queue
+Searching and Sorting: ID search, rating order
+Key-Based Retrieval: hash index by documentation ID
+
+All Documentation Records:
+Documentation ID: 1001, Student: Emma, Content Area: Mathematics
+Documentation ID: 1002, Student: Emma, Content Area: Social Emotional
+Documentation ID: 1003, Student: Noah, Content Area: Mathematics
+
+Retrieve Record by Index:
+Documentation ID: 1001, Student: Emma, Content Area: Mathematics
+
+Find Record by ID:
+Documentation ID: 1002, Student: Emma, Content Area: Social Emotional
+
+Update Documentation Rating:
+Documentation ID: 1001, Student: Emma, Content Area: Mathematics
+Updated rating: 10
+
+Average Rating:
+9.0
+
+=== Documentation Review Workflow ===
+
+Submit Records 1001, 1002, 1003, 1004:
+Pending records: 4
+
+Review Queue (oldest first):
+1. Documentation ID: 1001, Student: Emma, Content Area: Mathematics
+2. Documentation ID: 1002, Student: Emma, Content Area: Social Emotional
+3. Documentation ID: 1003, Student: Noah, Content Area: Mathematics
+4. Documentation ID: 1004, Student: Noah, Content Area: Social Emotional
+
+=== Milestone 5: Searching and Sorting ===
+The review queue above still holds the four PENDING records. Sequential search reads the stored
+collection without changing it. Binary search and both sorts work on copies. Neither the stored
+collection nor the review queue is changed.
+
+--- Search by documentation ID ---
+
+Search for ID 1003:
+  Sequential search (stored order): found after 3 comparison(s)
+    ID 1003 | Rating 9 | Noah | Mathematics | PENDING
+  Binary search (copy sorted by ID): found after 2 comparison(s)
+    ID 1003 | Rating 9 | Noah | Mathematics | PENDING
+  Hash index lookup (equals checks): found after 1 comparison(s)
+    ID 1003 | Rating 9 | Noah | Mathematics | PENDING
+  All three lookups agree: true
+
+Search for ID 9999:
+  Sequential search (stored order): not found after 4 comparison(s)
+  Binary search (copy sorted by ID): not found after 3 comparison(s)
+  Hash index lookup (equals checks): not found after 1 comparison(s)
+  All three lookups agree: true
+
+--- Sort by rating (highest first, then ID) ---
+
+Sort by rating (highest first), then ID:
+  Before (stored order):
+    ID 1001 | Rating 10 | Emma | Mathematics | PENDING
+    ID 1002 | Rating 8 | Emma | Social Emotional | PENDING
+    ID 1003 | Rating 9 | Noah | Mathematics | PENDING
+    ID 1004 | Rating 8 | Noah | Social Emotional | PENDING
+  After insertion sort: 4 comparisons, 1 shifts
+    ID 1001 | Rating 10 | Emma | Mathematics | PENDING
+    ID 1003 | Rating 9 | Noah | Mathematics | PENDING
+    ID 1002 | Rating 8 | Emma | Social Emotional | PENDING
+    ID 1004 | Rating 8 | Noah | Social Emotional | PENDING
+  After merge sort: 5 comparisons, 16 copies
+    ID 1001 | Rating 10 | Emma | Mathematics | PENDING
+    ID 1003 | Rating 9 | Noah | Mathematics | PENDING
+    ID 1002 | Rating 8 | Emma | Social Emotional | PENDING
+    ID 1004 | Rating 8 | Noah | Social Emotional | PENDING
+  Both algorithms give the same order: true
+  Stored collection order unchanged: true
+
+Update the rating of record 1004 to 10. A rating change makes an earlier rating-sorted view out of date, so the records are sorted again:
+
+Sort by rating (highest first), then ID:
+  Before (stored order):
+    ID 1001 | Rating 10 | Emma | Mathematics | PENDING
+    ID 1002 | Rating 8 | Emma | Social Emotional | PENDING
+    ID 1003 | Rating 9 | Noah | Mathematics | PENDING
+    ID 1004 | Rating 10 | Noah | Social Emotional | PENDING
+  After insertion sort: 6 comparisons, 3 shifts
+    ID 1001 | Rating 10 | Emma | Mathematics | PENDING
+    ID 1004 | Rating 10 | Noah | Social Emotional | PENDING
+    ID 1003 | Rating 9 | Noah | Mathematics | PENDING
+    ID 1002 | Rating 8 | Emma | Social Emotional | PENDING
+  After merge sort: 5 comparisons, 16 copies
+    ID 1001 | Rating 10 | Emma | Mathematics | PENDING
+    ID 1004 | Rating 10 | Noah | Social Emotional | PENDING
+    ID 1003 | Rating 9 | Noah | Mathematics | PENDING
+    ID 1002 | Rating 8 | Emma | Social Emotional | PENDING
+  Both algorithms give the same order: true
+  Stored collection order unchanged: true
+
+--- Sort by documentation ID ---
+
+Sort by documentation ID (lowest first):
+  Before (stored order):
+    ID 1001 | Rating 10 | Emma | Mathematics | PENDING
+    ID 1002 | Rating 8 | Emma | Social Emotional | PENDING
+    ID 1003 | Rating 9 | Noah | Mathematics | PENDING
+    ID 1004 | Rating 10 | Noah | Social Emotional | PENDING
+  After insertion sort: 3 comparisons, 0 shifts
+    ID 1001 | Rating 10 | Emma | Mathematics | PENDING
+    ID 1002 | Rating 8 | Emma | Social Emotional | PENDING
+    ID 1003 | Rating 9 | Noah | Mathematics | PENDING
+    ID 1004 | Rating 10 | Noah | Social Emotional | PENDING
+  After merge sort: 4 comparisons, 16 copies
+    ID 1001 | Rating 10 | Emma | Mathematics | PENDING
+    ID 1002 | Rating 8 | Emma | Social Emotional | PENDING
+    ID 1003 | Rating 9 | Noah | Mathematics | PENDING
+    ID 1004 | Rating 10 | Noah | Social Emotional | PENDING
+  Both algorithms give the same order: true
+  Stored collection order unchanged: true
+
+=== Milestone 6: Key-Based Retrieval ===
+The collection keeps a hash index (separate chaining) from documentation ID to the stored record.
+It holds the same objects as the array, not copies, and the collection updates it on add and remove.
+
+--- Lookup by ID through the index ---
+ID 1003: found after 1 equals check(s) | ID 1003 | Rating 9 | Noah | Mathematics | PENDING
+ID 9999: not found after 1 equals check(s)
+
+--- Duplicate ID is rejected ---
+Rejected: Duplicate documentation ID
+Size before: 4, after: 4
+Original record 1001 kept: true
+
+--- Rating update is seen through the index ---
+Rating of 1003 via index: 6
+Rating of 1003 via array: 6
+
+--- Index structure ---
+Records: 4, capacity: 11, load factor: 0.36, resizes: 0
+Used buckets: 4, collisions: 0, longest chain: 1
+
+--- Try it yourself (press Enter at each question to skip it) ---
+Documentation ID to search for: 1002
+
+Search for ID 1002:
+  Sequential search (stored order): found after 2 comparison(s)
+    ID 1002 | Rating 8 | Emma | Social Emotional | PENDING
+  Binary search (copy sorted by ID): found after 1 comparison(s)
+    ID 1002 | Rating 8 | Emma | Social Emotional | PENDING
+  Hash index lookup (equals checks): found after 1 comparison(s)
+    ID 1002 | Rating 8 | Emma | Social Emotional | PENDING
+  All three lookups agree: true
+Sort criterion (1 = rating then ID, 2 = ID): 1
+
+Sort by rating (highest first), then ID:
+  Before (stored order):
+    ID 1001 | Rating 10 | Emma | Mathematics | PENDING
+    ID 1002 | Rating 8 | Emma | Social Emotional | PENDING
+    ID 1003 | Rating 6 | Noah | Mathematics | PENDING
+    ID 1004 | Rating 10 | Noah | Social Emotional | PENDING
+  After insertion sort: 5 comparisons, 2 shifts
+    ID 1001 | Rating 10 | Emma | Mathematics | PENDING
+    ID 1004 | Rating 10 | Noah | Social Emotional | PENDING
+    ID 1002 | Rating 8 | Emma | Social Emotional | PENDING
+    ID 1003 | Rating 6 | Noah | Mathematics | PENDING
+  After merge sort: 5 comparisons, 16 copies
+    ID 1001 | Rating 10 | Emma | Mathematics | PENDING
+    ID 1004 | Rating 10 | Noah | Social Emotional | PENDING
+    ID 1002 | Rating 8 | Emma | Social Emotional | PENDING
+    ID 1003 | Rating 6 | Noah | Mathematics | PENDING
+  Both algorithms give the same order: true
+  Stored collection order unchanged: true
+
+Review Queue after searching and sorting (unchanged, oldest first):
+1. Documentation ID: 1001, Student: Emma, Content Area: Mathematics
+2. Documentation ID: 1002, Student: Emma, Content Area: Social Emotional
+3. Documentation ID: 1003, Student: Noah, Content Area: Mathematics
+4. Documentation ID: 1004, Student: Noah, Content Area: Social Emotional
+Pending records: 4
+
+Next Record to Review (not removed):
+Documentation ID: 1001, Student: Emma, Content Area: Mathematics
+Pending records: 4
+
+Process First Record:
+Reviewed: Documentation ID: 1001, Student: Emma, Content Area: Mathematics
+Status: REVIEWED
+Pending records: 3
+
+Process Remaining Records:
+Reviewed: Documentation ID: 1002, Student: Emma, Content Area: Social Emotional (REVIEWED)
+Reviewed: Documentation ID: 1003, Student: Noah, Content Area: Mathematics (REVIEWED)
+Reviewed: Documentation ID: 1004, Student: Noah, Content Area: Social Emotional (REVIEWED)
+
+Original Collection After Review:
+Records still stored: 4
+1001 - REVIEWED
+1002 - REVIEWED
+1003 - REVIEWED
+1004 - REVIEWED
+
+Process Empty Queue:
+Cannot process: The review queue is empty.
+
+Remove Documentation Record:
+Documentation ID: 1001, Student: Emma, Content Area: Mathematics
+Documentation ID: 1003, Student: Noah, Content Area: Mathematics
+Documentation ID: 1004, Student: Noah, Content Area: Social Emotional
+Remaining records: 3
+
+After removal, the hash index agrees:
+Lookup of ID 1002: not found after 0 equals check(s)
+Lookup of ID 1003: found after 1 equals check(s) | ID 1003 | Rating 6 | Noah | Mathematics | REVIEWED
+Indexed records: 3 (collection size 3)
+Remove ID 1002 again: false
+
+Student Search:
+Found: Noah, Age 5, Oak School, Class A
+=== Retrieval experiment: sequential search vs hash index ===
+method      condition     size  comparisons avg ns/lookup
+  table at 100 records: capacity 191, load 0.52, resizes 4, collisions 0, longest chain 1
+sequential  beginning      100            1       102.30
+hash        beginning      100            1       354.92
+sequential  middle         100           51       314.95
+hash        middle         100            1        70.96
+sequential  end            100          100        96.90
+hash        end            100            1        33.11
+sequential  missing        100          100       705.39
+hash        missing        100            0        79.07
+  table at 500 records: capacity 767, load 0.65, resizes 6, collisions 0, longest chain 1
+sequential  beginning      500            1        19.18
+hash        beginning      500            1       148.30
+sequential  middle         500          251       136.84
+hash        middle         500            1       174.29
+sequential  end            500          500       305.83
+hash        end            500            1        24.74
+sequential  missing        500          500       242.34
+hash        missing        500            0        22.29
+  table at 1000 records: capacity 1535, load 0.65, resizes 7, collisions 0, longest chain 1
+sequential  beginning     1000            1        12.44
+hash        beginning     1000            1        24.78
+sequential  middle        1000          501       228.85
+hash        middle        1000            1        31.24
+sequential  end           1000         1000       512.22
+hash        end           1000            1        25.56
+sequential  missing       1000         1000       488.93
+hash        missing       1000            0        22.39
+  table at 2000 records: capacity 3071, load 0.65, resizes 8, collisions 0, longest chain 1
+sequential  beginning     2000            1        12.67
+hash        beginning     2000            1        25.07
+sequential  middle        2000         1001       763.65
+hash        middle        2000            1        39.97
+sequential  end           2000         2000       932.46
+hash        end           2000            1        28.00
+sequential  missing       2000         2000       987.79
+hash        missing       2000            0        17.35
+  table at 5000 records: capacity 12287, load 0.41, resizes 10, collisions 0, longest chain 1
+sequential  beginning     5000            1         9.59
+hash        beginning     5000            1        16.43
+sequential  middle        5000         2501      1663.16
+hash        middle        5000            1        20.04
+sequential  end           5000         5000      2880.41
+hash        end           5000            1        27.20
+sequential  missing       5000         5000      3031.85
+hash        missing       5000            0        16.32
+
+Checksum (keeps the timed work from being removed): 688800000
