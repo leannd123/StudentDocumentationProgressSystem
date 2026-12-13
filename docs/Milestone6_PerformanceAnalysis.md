@@ -1,6 +1,6 @@
 # Milestone 6: Retrieval Comparison and Analysis
 
-**Author:** LeAnn Johnson\
+**Author:** LeAnn Johnson
 **Project:** Student Documentation & Progress System
 
 All numbers below come from my own run of `DocumentationLookupExperiment` in BlueJ. The raw files are `Milestone6_RetrievalResults.csv` and `Milestone6_TableStats.csv`, and the console output is in `Milestone6_PerformanceOutput.txt`. I ran the experiment twice. The first run is kept as `Milestone6_RetrievalResults_Run1.csv`, and this document uses the second run. The chart is `Milestone6_RetrievalChart.png`.
@@ -13,44 +13,44 @@ All numbers below come from my own run of `DocumentationLookupExperiment` in Blu
 - **Input sizes:** 100, 500, 1,000, 2,000 and 5,000 records. The IDs are 1 to n.
 - **Same keys for both methods:** the beginning (ID 1), the middle (ID n/2 + 1), the end (ID n) and a missing ID.
 - **Counts:** comparison counts are deterministic, so each is counted once. For sequential search a comparison is one record examined. For the hash index it is one `equals` check inside the key's bucket.
-- **Time:** 3 trials per case. Each trial does 10,000 lookups after a 2,000-lookup warm-up, and the result is the average nanoseconds per lookup (`System.nanoTime`). A checksum of the results is used so the JVM cannot skip the lookups, and every result is checked against the expected record before it is recorded.
+- **Time:** 3 trials per case. Each trial does 10,000 lookups after a 2,000-lookup warm-up, and the result is the average nanoseconds per lookup (`System.nanoTime`). A checksum of the results is used to reduce the risk of the JVM optimizing away the measured operations. A checksum does not guarantee that all JVM optimizations are prevented. Every result is checked against the expected record before it is recorded.
 
 ### Results (averages of the 3 trials)
 
-| Target    |  Size | Sequential comparisons | Hash equals checks | Sequential avg ns | Hash avg ns |
-| --------- | ----: | ---------------------: | -----------------: | ----------------: | ----------: |
-| beginning |   100 |                      1 |                  1 |             102.3 |       354.9 |
-| beginning |   500 |                      1 |                  1 |              19.2 |       148.3 |
-| beginning | 1,000 |                      1 |                  1 |              12.4 |        24.8 |
-| beginning | 2,000 |                      1 |                  1 |              12.7 |        25.1 |
-| beginning | 5,000 |                      1 |                  1 |               9.6 |        16.4 |
-| middle    |   100 |                     51 |                  1 |             314.9 |        71.0 |
-| middle    |   500 |                    251 |                  1 |             136.8 |       174.3 |
-| middle    | 1,000 |                    501 |                  1 |             228.8 |        31.2 |
-| middle    | 2,000 |                  1,001 |                  1 |             763.6 |        40.0 |
-| middle    | 5,000 |                  2,501 |                  1 |           1,663.2 |        20.0 |
-| end       |   100 |                    100 |                  1 |              96.9 |        33.1 |
-| end       |   500 |                    500 |                  1 |             305.8 |        24.7 |
-| end       | 1,000 |                  1,000 |                  1 |             512.2 |        25.6 |
-| end       | 2,000 |                  2,000 |                  1 |             932.5 |        28.0 |
-| end       | 5,000 |                  5,000 |                  1 |           2,880.4 |        27.2 |
-| missing   |   100 |                    100 |                  0 |             705.4 |        79.1 |
-| missing   |   500 |                    500 |                  0 |             242.3 |        22.3 |
-| missing   | 1,000 |                  1,000 |                  0 |             488.9 |        22.4 |
-| missing   | 2,000 |                  2,000 |                  0 |             987.8 |        17.4 |
-| missing   | 5,000 |                  5,000 |                  0 |           3,031.8 |        16.3 |
+| Target | Size | Sequential comparisons | Hash equals checks | Sequential avg ns | Hash avg ns |
+|---|---:|---:|---:|---:|---:|
+| beginning | 100 | 1 | 1 | 102.3 | 354.9 |
+| beginning | 500 | 1 | 1 | 19.2 | 148.3 |
+| beginning | 1,000 | 1 | 1 | 12.4 | 24.8 |
+| beginning | 2,000 | 1 | 1 | 12.7 | 25.1 |
+| beginning | 5,000 | 1 | 1 | 9.6 | 16.4 |
+| middle | 100 | 51 | 1 | 314.9 | 71.0 |
+| middle | 500 | 251 | 1 | 136.8 | 174.3 |
+| middle | 1,000 | 501 | 1 | 228.8 | 31.2 |
+| middle | 2,000 | 1,001 | 1 | 763.6 | 40.0 |
+| middle | 5,000 | 2,501 | 1 | 1,663.2 | 20.0 |
+| end | 100 | 100 | 1 | 96.9 | 33.1 |
+| end | 500 | 500 | 1 | 305.8 | 24.7 |
+| end | 1,000 | 1,000 | 1 | 512.2 | 25.6 |
+| end | 2,000 | 2,000 | 1 | 932.5 | 28.0 |
+| end | 5,000 | 5,000 | 1 | 2,880.4 | 27.2 |
+| missing | 100 | 100 | 0 | 705.4 | 79.1 |
+| missing | 500 | 500 | 0 | 242.3 | 22.3 |
+| missing | 1,000 | 1,000 | 0 | 488.9 | 22.4 |
+| missing | 2,000 | 2,000 | 0 | 987.8 | 17.4 |
+| missing | 5,000 | 5,000 | 0 | 3,031.8 | 16.3 |
 
 The three individual trial times for every case are in the raw CSV.
 
 ### Hash table structure at each size
 
 | Records | Capacity | Load factor | Resizes | Used buckets | Collisions | Longest chain |
-| ------: | -------: | ----------: | ------: | -----------: | ---------: | ------------: |
-|     100 |      191 |        0.52 |       4 |          100 |          0 |             1 |
-|     500 |      767 |        0.65 |       6 |          500 |          0 |             1 |
-|   1,000 |    1,535 |        0.65 |       7 |        1,000 |          0 |             1 |
-|   2,000 |    3,071 |        0.65 |       8 |        2,000 |          0 |             1 |
-|   5,000 |   12,287 |        0.41 |      10 |        5,000 |          0 |             1 |
+|---:|---:|---:|---:|---:|---:|---:|
+| 100 | 191 | 0.52 | 4 | 100 | 0 | 1 |
+| 500 | 767 | 0.65 | 6 | 500 | 0 | 1 |
+| 1,000 | 1,535 | 0.65 | 7 | 1,000 | 0 | 1 |
+| 2,000 | 3,071 | 0.65 | 8 | 2,000 | 0 | 1 |
+| 5,000 | 12,287 | 0.41 | 10 | 5,000 | 0 | 1 |
 
 ### Chart
 
@@ -92,10 +92,10 @@ In the collection, `add` used to scan the array to check for a duplicate ID, whi
 
 ### Tradeoffs and recommendation
 
-|                        | Benefit                                                                                  | Cost                                                                                      |
-| ---------------------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| Hash index             | Expected constant-time lookup and duplicate checking, much faster for larger collections | Extra memory (table plus chains), more code, and the table and array must be kept in step |
-| Sequential search only | Simple, no extra memory, nothing to keep in sync                                         | Time grows with the number of records                                                     |
+| | Benefit | Cost |
+|---|---|---|
+| Hash index | Expected constant-time lookup and duplicate checking, much faster for larger collections | Extra memory (table plus chains), more code, and the table and array must be kept in step |
+| Sequential search only | Simple, no extra memory, nothing to keep in sync | Time grows with the number of records |
 
 **Recommendation:** keep the hash index for lookup and duplicate checking by documentation ID, and keep the array as the authoritative data. The array still gives the stored order and is what the sorts work on. The hash table does not keep any order, so it cannot replace the array for ordered views. The IDs are `final`, so the keys cannot change while stored. For a very small collection the time difference is tiny (the slowest sequential lookup at 100 records took under a microsecond), so sequential search would also be acceptable there. The index matters most as the system grows.
 
