@@ -6,21 +6,23 @@ import java.util.Scanner;
  * Student Documentation & Progress System
  *
  * <p>Console demonstration of the documentation collection, the review
- * queue (Milestone 4), and searching and sorting (Milestone 5). Sorting
- * works on copies, so it never changes the stored collection or the review
- * queue.</p>
+ * queue (Milestone 4), searching and sorting (Milestone 5), and the hash
+ * index by documentation ID (Milestone 6). Sorting works on copies, so it
+ * never changes the stored collection or the review queue. The hash index is
+ * kept in step with the collection by the collection itself.</p>
  *
  * @author LeAnn Johnson
- * @version 5.0
+ * @version 6.0
  */
 public class StudentDocumentationApp
 {
     public static void main(String[] args)
     {
         System.out.println("Project: Student Documentation & Progress System");
-        System.out.println("Current Stage: Milestone 5");
+        System.out.println("Current Stage: Milestone 6");
         System.out.println("Linear Workflow Processing: Documentation Review Queue");
         System.out.println("Searching and Sorting: ID search, rating order");
+        System.out.println("Key-Based Retrieval: hash index by documentation ID");
 
         Student student1 = new Student(101, "Emma", 4, "Oak School", "Class A");
         Student student2 = new Student(102, "Noah", 5, "Oak School", "Class A");
@@ -104,6 +106,8 @@ public class StudentDocumentationApp
         System.out.println("\n--- Sort by documentation ID ---");
         demonstrateSort(collection, ByCriterion.ID);
 
+        demonstrateKeyBasedRetrieval(collection, student2, math);
+
         runInteractiveSection(collection);
 
         System.out.println("\nReview Queue after searching and sorting "
@@ -154,6 +158,16 @@ public class StudentDocumentationApp
         collection.remove(1002);
         collection.displayRecords();
         System.out.println("Remaining records: " + collection.size());
+
+        System.out.println("\nAfter removal, the hash index agrees:");
+        System.out.println("Lookup of ID 1002: "
+                + describeLookup(collection.lookupById(1002)));
+        System.out.println("Lookup of ID 1003: "
+                + describeLookup(collection.lookupById(1003)));
+        System.out.println("Indexed records: "
+                + collection.indexStatistics().size()
+                + " (collection size " + collection.size() + ")");
+        System.out.println("Remove ID 1002 again: " + collection.remove(1002));
 
         Student[] students = { student1, student2 };
 
@@ -223,8 +237,85 @@ public class StudentDocumentationApp
 
         showSearchResult("Sequential search (stored order)", sequential);
         showSearchResult("Binary search (copy sorted by ID)", binary);
-        System.out.println("  Both searches agree: "
-                + (sequential.match() == binary.match()));
+
+        DocumentationSearchResult hashed = collection.lookupById(documentationId);
+        showSearchResult("Hash index lookup (equals checks)", hashed);
+
+        System.out.println("  All three lookups agree: "
+                + (sequential.match() == binary.match()
+                   && sequential.match() == hashed.match()));
+    }
+
+    /**
+     * Shows key-based retrieval through the hash index: a successful lookup,
+     * a missing key, a duplicate-ID attempt, and the table's structure.
+     * The index lives inside the collection and is updated by it.
+     */
+    private static void demonstrateKeyBasedRetrieval(
+            DocumentationCollection collection, Student student,
+            ContentArea contentArea)
+    {
+        System.out.println("\n=== Milestone 6: Key-Based Retrieval ===");
+        System.out.println("The collection keeps a hash index (separate "
+                + "chaining) from documentation ID to the stored record.");
+        System.out.println("It holds the same objects as the array, not "
+                + "copies, and the collection updates it on add and remove.");
+
+        System.out.println("\n--- Lookup by ID through the index ---");
+        System.out.println("ID 1003: "
+                + describeLookup(collection.lookupById(1003)));
+        System.out.println("ID 9999: "
+                + describeLookup(collection.lookupById(9999)));
+
+        System.out.println("\n--- Duplicate ID is rejected ---");
+        int sizeBefore = collection.size();
+        Documentation original = collection.findById(1001);
+
+        try
+        {
+            collection.add(new Documentation(1001, student, contentArea,
+                    "2026-12-01", "Counting", "A second record with ID 1001",
+                    5, null));
+            System.out.println("Duplicate was added (unexpected).");
+        }
+        catch (IllegalArgumentException e)
+        {
+            System.out.println("Rejected: " + e.getMessage());
+        }
+
+        System.out.println("Size before: " + sizeBefore
+                + ", after: " + collection.size());
+        System.out.println("Original record 1001 kept: "
+                + (collection.findById(1001) == original));
+
+        System.out.println("\n--- Rating update is seen through the index ---");
+        collection.updateRating(1003, 6);
+        System.out.println("Rating of 1003 via index: "
+                + collection.findById(1003).getRating());
+        System.out.println("Rating of 1003 via array: "
+                + collection.get(2).getRating());
+
+        DocumentationIndexStatistics stats = collection.indexStatistics();
+        System.out.println("\n--- Index structure ---");
+        System.out.println("Records: " + stats.size()
+                + ", capacity: " + stats.capacity()
+                + ", load factor: " + String.format("%.2f", stats.loadFactor())
+                + ", resizes: " + stats.resizeCount());
+        System.out.println("Used buckets: " + stats.usedBuckets()
+                + ", collisions: " + stats.collisionCount()
+                + ", longest chain: " + stats.maximumChainLength());
+    }
+
+    private static String describeLookup(DocumentationSearchResult result)
+    {
+        if (result.found())
+        {
+            return "found after " + result.comparisons()
+                    + " equals check(s) | " + describe(result.match());
+        }
+
+        return "not found after " + result.comparisons()
+                + " equals check(s)";
     }
 
     private static void showSearchResult(String label,
