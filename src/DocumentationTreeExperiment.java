@@ -24,8 +24,9 @@ import java.util.Random;
  * expected record (or against not found) before it is recorded, and each
  * tree is checked for valid ordering and size.</p>
  *
- * <p>Three quantities are recorded for each row. The tree height is measured
- * once per tree. The number of nodes examined by the search is counted once
+ * <p>Three quantities are recorded for each row. The tree height is recorded
+ * for each search condition (it is the same for every condition of one
+ * tree). The number of nodes examined by the search is counted once
  * because it does not change from run to run. Elapsed time is measured over
  * three trials; each trial times {@code REPETITIONS} searches and records
  * the average nanoseconds per search, because one search is too short to
