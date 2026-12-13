@@ -1,0 +1,78 @@
+=== Search experiment (comparison counts) ===
+algorithm    target          size  comparisons
+sequential   beginning        100            1
+binary       beginning        100            6
+sequential   middle           100           51
+binary       middle           100            6
+sequential   end              100          100
+binary       end              100            7
+sequential   missing          100          100
+binary       missing          100            7
+sequential   beginning        500            1
+binary       beginning        500            8
+sequential   middle           500          251
+binary       middle           500            8
+sequential   end              500          500
+binary       end              500            9
+sequential   missing          500          500
+binary       missing          500            9
+sequential   beginning       1000            1
+binary       beginning       1000            9
+sequential   middle          1000          501
+binary       middle          1000            9
+sequential   end             1000         1000
+binary       end             1000           10
+sequential   missing         1000         1000
+binary       missing         1000           10
+sequential   beginning       2000            1
+binary       beginning       2000           10
+sequential   middle          2000         1001
+binary       middle          2000           10
+sequential   end             2000         2000
+binary       end             2000           11
+sequential   missing         2000         2000
+binary       missing         2000           11
+sequential   beginning       5000            1
+binary       beginning       5000           12
+sequential   middle          5000         2501
+binary       middle          5000           12
+sequential   end             5000         5000
+binary       end             5000           13
+sequential   missing         5000         5000
+binary       missing         5000           13
+
+=== Sort experiment (averages over 3 trials) ===
+algorithm  input             size    comparisons        moves  depth        avgMs
+insertion  RANDOM             100           2417         2320      1        0.108
+merge      RANDOM             100            543         1344      8        0.087
+insertion  RANDOM             500          62243        61749      1        2.722
+merge      RANDOM             500           3844         8976     10        0.488
+insertion  RANDOM            1000         253429       252439      1        8.002
+merge      RANDOM            1000           8730        19952     11        0.807
+insertion  RANDOM            2000        1023309      1021315      1        7.146
+merge      RANDOM            2000          19373        43904     12        0.522
+insertion  RANDOM            5000        6150535      6145547      1       49.771
+merge      RANDOM            5000          55220       123616     14        1.358
+insertion  SORTED             100             99            0      1        0.002
+merge      SORTED             100            356         1344      8        0.011
+insertion  SORTED             500            499            0      1        0.006
+merge      SORTED             500           2272         8976     10        0.066
+insertion  SORTED            1000            999            0      1        0.017
+merge      SORTED            1000           5044        19952     11        0.121
+insertion  SORTED            2000           1999            0      1        0.038
+merge      SORTED            2000          11088        43904     12        0.306
+insertion  SORTED            5000           4999            0      1        0.072
+merge      SORTED            5000          32004       123616     14        0.806
+insertion  REVERSE_SORTED     100           4950         4950      1        0.043
+merge      REVERSE_SORTED     100            316         1344      8        0.009
+insertion  REVERSE_SORTED     500         124750       124750      1        0.910
+merge      REVERSE_SORTED     500           2216         8976     10        0.083
+insertion  REVERSE_SORTED    1000         499500       499500      1        3.547
+merge      REVERSE_SORTED    1000           4932        19952     11        0.172
+insertion  REVERSE_SORTED    2000        1999000      1999000      1       16.235
+merge      REVERSE_SORTED    2000          10864        43904     12        0.389
+insertion  REVERSE_SORTED    5000       12497500     12497500      1      105.673
+merge      REVERSE_SORTED    5000          29804       123616     14        0.715
+
+Raw results: Milestone5_SortResults.csv and Milestone5_SearchResults.csv
+Averages: Milestone5_SortSummary.csv
