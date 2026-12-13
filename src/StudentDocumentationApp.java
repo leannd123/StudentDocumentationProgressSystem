@@ -83,9 +83,10 @@ public class StudentDocumentationApp
 
         System.out.println("\n=== Milestone 5: Searching and Sorting ===");
         System.out.println("The review queue above still holds the four "
-                + "PENDING records. Searching and sorting use copies,");
-        System.out.println("so the stored collection and the queue are "
-                + "not changed.");
+                + "PENDING records. Sequential search reads the stored");
+        System.out.println("collection without changing it. Binary search "
+                + "and both sorts work on copies. Neither the stored");
+        System.out.println("collection nor the review queue is changed.");
 
         System.out.println("\n--- Search by documentation ID ---");
         demonstrateSearch(collection, 1003);
@@ -196,8 +197,13 @@ public class StudentDocumentationApp
 
     /**
      * Searches for a documentation ID with both search algorithms and shows
-     * the results. Binary search runs on a copy sorted by ID, and the order
-     * of that copy is confirmed before it is searched.
+     * the results. Sequential search reads the stored collection directly.
+     * Binary search runs on a copy sorted by ID, and the order of that copy
+     * is confirmed before it is searched.
+     *
+     * <p>For this demonstration a new sorted copy is made for every search.
+     * The performance experiment prepares the sorted array once and times
+     * only the repeated searches.</p>
      */
     private static void demonstrateSearch(DocumentationCollection collection,
                                           int documentationId)
@@ -294,14 +300,15 @@ public class StudentDocumentationApp
 
     /**
      * Lets the person running the program choose a search key and a sort
-     * criterion. Pressing Enter (or having no input available) skips a
-     * question.
+     * criterion. The program waits at each of the two questions. Pressing
+     * Enter (or having no input available) skips a question.
      */
     private static void runInteractiveSection(DocumentationCollection collection)
     {
         Scanner input = new Scanner(System.in);
 
-        System.out.println("\n--- Try it yourself (press Enter to skip) ---");
+        System.out.println("\n--- Try it yourself (press Enter at each "
+                + "question to skip it) ---");
 
         System.out.print("Documentation ID to search for: ");
         String idText = readLine(input);
