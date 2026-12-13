@@ -1,16 +1,26 @@
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.Scanner;
+
 /**
  * Student Documentation & Progress System
  *
+ * <p>Console demonstration of the documentation collection, the review
+ * queue (Milestone 4), and searching and sorting (Milestone 5). Sorting
+ * works on copies, so it never changes the stored collection or the review
+ * queue.</p>
+ *
  * @author LeAnn Johnson
- * @version 4.0
+ * @version 5.0
  */
 public class StudentDocumentationApp
 {
     public static void main(String[] args)
     {
         System.out.println("Project: Student Documentation & Progress System");
-        System.out.println("Current Stage: Milestone 4");
+        System.out.println("Current Stage: Milestone 5");
         System.out.println("Linear Workflow Processing: Documentation Review Queue");
+        System.out.println("Searching and Sorting: ID search, rating order");
 
         Student student1 = new Student(101, "Emma", 4, "Oak School", "Class A");
         Student student2 = new Student(102, "Noah", 5, "Oak School", "Class A");
@@ -68,6 +78,37 @@ public class StudentDocumentationApp
 
         System.out.println("\nReview Queue (oldest first):");
         reviewService.displayQueue();
+
+        // ---------- Milestone 5: Searching and Sorting ----------
+
+        System.out.println("\n=== Milestone 5: Searching and Sorting ===");
+        System.out.println("The review queue above still holds the four "
+                + "PENDING records. Searching and sorting use copies,");
+        System.out.println("so the stored collection and the queue are "
+                + "not changed.");
+
+        System.out.println("\n--- Search by documentation ID ---");
+        demonstrateSearch(collection, 1003);
+        demonstrateSearch(collection, 9999);
+
+        System.out.println("\n--- Sort by rating (highest first, then ID) ---");
+        demonstrateSort(collection, ByCriterion.RATING_THEN_ID);
+
+        System.out.println("\nUpdate the rating of record 1004 to 10. "
+                + "A rating change makes an earlier rating-sorted view "
+                + "out of date, so the records are sorted again:");
+        collection.updateRating(1004, 10);
+        demonstrateSort(collection, ByCriterion.RATING_THEN_ID);
+
+        System.out.println("\n--- Sort by documentation ID ---");
+        demonstrateSort(collection, ByCriterion.ID);
+
+        runInteractiveSection(collection);
+
+        System.out.println("\nReview Queue after searching and sorting "
+                + "(unchanged, oldest first):");
+        reviewService.displayQueue();
+        System.out.println("Pending records: " + reviewService.size());
 
         System.out.println("\nNext Record to Review (not removed):");
         System.out.println(reviewService.peekNext());
@@ -129,5 +170,179 @@ public class StudentDocumentationApp
         {
             System.out.println("Student not found.");
         }
+    }
+
+    // ------------------------------------------------------------------
+    // Milestone 5 helpers
+    // ------------------------------------------------------------------
+
+    /** The sort criteria the application supports. */
+    private enum ByCriterion
+    {
+        RATING_THEN_ID("rating (highest first), then ID",
+                DocumentationOrderings.BY_RATING_THEN_ID),
+        ID("documentation ID (lowest first)",
+                DocumentationOrderings.BY_ID);
+
+        private final String description;
+        private final Comparator<Documentation> comparator;
+
+        ByCriterion(String description, Comparator<Documentation> comparator)
+        {
+            this.description = description;
+            this.comparator = comparator;
+        }
+    }
+
+    /**
+     * Searches for a documentation ID with both search algorithms and shows
+     * the results. Binary search runs on a copy sorted by ID, and the order
+     * of that copy is confirmed before it is searched.
+     */
+    private static void demonstrateSearch(DocumentationCollection collection,
+                                          int documentationId)
+    {
+        System.out.println("\nSearch for ID " + documentationId + ":");
+
+        DocumentationSearchResult sequential =
+                DocumentationSearch.sequentialSearch(collection, documentationId);
+
+        Documentation[] sortedById = DocumentationSorter.mergeSort(
+                DocumentationSearch.copyOf(collection),
+                DocumentationOrderings.BY_ID).sorted();
+        DocumentationSearch.requireSortedById(sortedById);
+
+        DocumentationSearchResult binary =
+                DocumentationSearch.binarySearch(sortedById, documentationId);
+
+        showSearchResult("Sequential search (stored order)", sequential);
+        showSearchResult("Binary search (copy sorted by ID)", binary);
+        System.out.println("  Both searches agree: "
+                + (sequential.match() == binary.match()));
+    }
+
+    private static void showSearchResult(String label,
+                                         DocumentationSearchResult result)
+    {
+        if (result.found())
+        {
+            System.out.println("  " + label + ": found after "
+                    + result.comparisons() + " comparison(s)");
+            System.out.println("    " + describe(result.match()));
+        }
+        else
+        {
+            System.out.println("  " + label + ": not found after "
+                    + result.comparisons() + " comparison(s)");
+        }
+    }
+
+    /**
+     * Sorts a copy of the collection with both sorting algorithms, shows the
+     * records before and after, and confirms that the algorithms agree and
+     * that the stored collection is unchanged.
+     */
+    private static void demonstrateSort(DocumentationCollection collection,
+                                        ByCriterion criterion)
+    {
+        System.out.println("\nSort by " + criterion.description + ":");
+
+        Documentation[] storedBefore = DocumentationSearch.copyOf(collection);
+
+        System.out.println("  Before (stored order):");
+        showRecords(storedBefore);
+
+        DocumentationSortResult insertion = DocumentationSorter.insertionSort(
+                storedBefore, criterion.comparator);
+        DocumentationSortResult merge = DocumentationSorter.mergeSort(
+                storedBefore, criterion.comparator);
+
+        System.out.println("  After insertion sort: "
+                + insertion.comparisons() + " comparisons, "
+                + insertion.moves() + " shifts");
+        showRecords(insertion.sorted());
+
+        System.out.println("  After merge sort: "
+                + merge.comparisons() + " comparisons, "
+                + merge.moves() + " copies");
+        showRecords(merge.sorted());
+
+        System.out.println("  Both algorithms give the same order: "
+                + Arrays.equals(insertion.sorted(), merge.sorted()));
+
+        Documentation[] storedAfter = DocumentationSearch.copyOf(collection);
+        System.out.println("  Stored collection order unchanged: "
+                + Arrays.equals(storedBefore, storedAfter));
+    }
+
+    private static void showRecords(Documentation[] records)
+    {
+        for (Documentation record : records)
+        {
+            System.out.println("    " + describe(record));
+        }
+    }
+
+    private static String describe(Documentation record)
+    {
+        return "ID " + record.getDocumentationId()
+                + " | Rating " + record.getRating()
+                + " | " + record.getStudent().getName()
+                + " | " + record.getContentArea().getName()
+                + " | " + record.getReviewStatus();
+    }
+
+    /**
+     * Lets the person running the program choose a search key and a sort
+     * criterion. Pressing Enter (or having no input available) skips a
+     * question.
+     */
+    private static void runInteractiveSection(DocumentationCollection collection)
+    {
+        Scanner input = new Scanner(System.in);
+
+        System.out.println("\n--- Try it yourself (press Enter to skip) ---");
+
+        System.out.print("Documentation ID to search for: ");
+        String idText = readLine(input);
+
+        if (!idText.isEmpty())
+        {
+            try
+            {
+                demonstrateSearch(collection, Integer.parseInt(idText));
+            }
+            catch (NumberFormatException e)
+            {
+                System.out.println("That is not a whole number.");
+            }
+        }
+
+        System.out.print("Sort criterion (1 = rating then ID, 2 = ID): ");
+        String choice = readLine(input);
+
+        if (choice.equals("1"))
+        {
+            demonstrateSort(collection, ByCriterion.RATING_THEN_ID);
+        }
+        else if (choice.equals("2"))
+        {
+            demonstrateSort(collection, ByCriterion.ID);
+        }
+        else if (!choice.isEmpty())
+        {
+            System.out.println("Please enter 1 or 2.");
+        }
+    }
+
+    private static String readLine(Scanner input)
+    {
+        if (input.hasNextLine())
+        {
+            return input.nextLine().trim();
+        }
+
+        System.out.println();
+        return "";
     }
 }
