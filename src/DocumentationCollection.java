@@ -1,16 +1,24 @@
-
 /**
  * Manages documentation records using a resizable array.
  * Supports adding, retrieving, searching, updating,
  * removing, displaying, and summarizing records.
  *
+ * <p>The array is the authoritative copy of the data and keeps the order.
+ * A DocumentationIndex (a hash table keyed by documentation ID) is kept in
+ * step with it: add puts the record in both, remove takes it out of both.
+ * Both hold the same Documentation objects, never copies, so an update to a
+ * record is seen through either. Lookup and duplicate checking use the
+ * index. Remove still takes linear time because the array must close the
+ * gap.</p>
+ *
  * @author LeAnn Johnson
- * @version 4.0
+ * @version 6.0
  */
 public class DocumentationCollection
 {
     private Documentation[] records;
     private int size;
+    private final DocumentationIndex idIndex = new DocumentationIndex();
 
     /**
      * Creates an empty documentation collection
@@ -53,7 +61,7 @@ public class DocumentationCollection
             throw new IllegalArgumentException("Documentation is required");
         }
 
-        if (indexOfId(documentation.getDocumentationId()) != -1)
+        if (idIndex.contains(documentation.getDocumentationId()))
         {
             throw new IllegalArgumentException("Duplicate documentation ID");
         }
@@ -61,6 +69,7 @@ public class DocumentationCollection
         ensureCapacity();
         records[size] = documentation;
         size++;
+        idIndex.add(documentation);
     }
 
     /**
@@ -82,21 +91,38 @@ public class DocumentationCollection
     }
 
     /**
-     * Searches for a documentation record using its ID.
+     * Finds a documentation record by ID using the hash index
+     * (expected constant time).
      *
      * @param documentationId the ID to search for
      * @return the matching record, or null if not found
      */
     public Documentation findById(int documentationId)
     {
-        int index = indexOfId(documentationId);
+        return idIndex.find(documentationId);
+    }
 
-        if (index == -1)
-        {
-            return null;
-        }
+    /**
+     * Finds a record by ID with the hash index and reports how many
+     * equals checks the lookup made.
+     *
+     * @param documentationId the ID to find
+     * @return the record (or null) and the number of equals checks
+     */
+    public DocumentationSearchResult lookupById(int documentationId)
+    {
+        return idIndex.findWithCount(documentationId);
+    }
 
-        return records[index];
+    /**
+     * Returns a snapshot of the index's structure: size, capacity, load
+     * factor, resize count, collisions and longest chain.
+     *
+     * @return the index statistics
+     */
+    public DocumentationIndexStatistics indexStatistics()
+    {
+        return idIndex.statistics();
     }
 
     /**
@@ -124,7 +150,8 @@ public class DocumentationCollection
     /**
      * Removes a documentation record and shifts the remaining
      * records to maintain their original order. A record that is
-     * waiting in the review queue cannot be removed.
+     * waiting in the review queue cannot be removed. The record is also
+     * removed from the hash index.
      *
      * @param documentationId the ID of the record to remove
      * @return true if removed, or false if the ID is not found
@@ -132,26 +159,27 @@ public class DocumentationCollection
      */
     public boolean remove(int documentationId)
     {
-        int index = indexOfId(documentationId);
-
-        if (index == -1)
+        if (!idIndex.contains(documentationId))
         {
             return false;
         }
 
-        if (records[index].getReviewStatus() == ReviewStatus.PENDING)
+        int position = indexOfId(documentationId);
+
+        if (records[position].getReviewStatus() == ReviewStatus.PENDING)
         {
             throw new IllegalStateException(
                 "Cannot remove a record that is waiting for review");
         }
 
-        for (int i = index; i < size - 1; i++)
+        for (int i = position; i < size - 1; i++)
         {
             records[i] = records[i + 1];
         }
 
         size--;
         records[size] = null;
+        idIndex.remove(documentationId);
         return true;
     }
 
