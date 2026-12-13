@@ -1,3 +1,7 @@
+import java.util.List;
+import java.util.NoSuchElementException;
+
+
 /**
  * Manages documentation records using a resizable array.
  * Supports adding, retrieving, searching, updating,
@@ -11,14 +15,20 @@
  * index. Remove still takes linear time because the array must close the
  * gap.</p>
  *
+ * <p>A DocumentationTree (a binary search tree ordered by documentation ID) is
+ * kept in step the same way. It holds the same Documentation objects and
+ * supplies records in ID order, the lowest and highest ID, and ID ranges
+ * without sorting the array.</p>
+ *
  * @author LeAnn Johnson
- * @version 6.0
+ * @version 7.0
  */
 public class DocumentationCollection
 {
     private Documentation[] records;
     private int size;
     private final DocumentationIndex idIndex = new DocumentationIndex();
+    private final DocumentationTree idTree = new DocumentationTree();
 
     /**
      * Creates an empty documentation collection
@@ -70,6 +80,7 @@ public class DocumentationCollection
         records[size] = documentation;
         size++;
         idIndex.add(documentation);
+        idTree.add(documentation);
     }
 
     /**
@@ -126,6 +137,121 @@ public class DocumentationCollection
     }
 
     /**
+     * Returns the records in ascending documentation ID order by walking
+     * the ID tree inorder. The array is not sorted or changed.
+     *
+     * @return a new list of the records in ascending ID order
+     */
+    public List<Documentation> recordsInIdOrder()
+    {
+        return idTree.inorder();
+    }
+
+    /**
+     * Returns the records whose IDs are between low and high, inclusive,
+     * in ascending ID order.
+     *
+     * @param low the smallest ID wanted
+     * @param high the largest ID wanted
+     * @return the matching records, empty if none
+     * @throws IllegalArgumentException if low is greater than high
+     */
+    public List<Documentation> recordsInIdRange(int low, int high)
+    {
+        return idTree.recordsInRange(low, high);
+    }
+
+    /**
+     * @return the record with the lowest documentation ID
+     * @throws NoSuchElementException if the collection is empty
+     */
+    public Documentation lowestIdRecord()
+    {
+        return idTree.minimum();
+    }
+
+    /**
+     * @return the record with the highest documentation ID
+     * @throws NoSuchElementException if the collection is empty
+     */
+    public Documentation highestIdRecord()
+    {
+        return idTree.maximum();
+    }
+
+    /**
+     * @return the height of the ID tree in edges (-1 when empty)
+     */
+    public int idTreeHeight()
+    {
+        return idTree.height();
+    }
+
+    /**
+     * @return the number of records in the ID tree
+     */
+    public int idTreeSize()
+    {
+        return idTree.size();
+    }
+
+    /**
+     * Returns the records in preorder from the ID tree. Parents appear
+     * before the records in their subtrees.
+     *
+     * @return a new list of the records in preorder
+     */
+    public List<Documentation> idTreePreorder()
+    {
+        return idTree.preorder();
+    }
+
+    /**
+     * Returns the records in level order from the ID tree.
+     *
+     * @return a new list of the records in level order
+     */
+    public List<Documentation> idTreeLevelOrder()
+    {
+        return idTree.levelOrder();
+    }
+
+    /**
+     * Returns the records in postorder from the ID tree.
+     *
+     * @return a new list of the records in postorder
+     */
+    public List<Documentation> idTreePostorder()
+    {
+        return idTree.postorder();
+    }
+
+    /**
+     * Tells whether the ID tree holds exactly the records the collection
+     * holds, in valid search-tree order. Used by tests and the demo.
+     *
+     * @return true if the tree is valid and matches the collection
+     */
+    public boolean idTreeIsConsistent()
+    {
+        if (!idTree.isValidBst() || !idTree.hasValidSize()
+            || idTree.size() != size)
+        {
+            return false;
+        }
+
+        for (int i = 0; i < size; i++)
+        {
+            if (idTree.find(records[i].getDocumentationId()) != records[i])
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
      * Updates the rating of an existing documentation record.
      *
      * @param documentationId the ID of the record to update
@@ -151,7 +277,7 @@ public class DocumentationCollection
      * Removes a documentation record and shifts the remaining
      * records to maintain their original order. A record that is
      * waiting in the review queue cannot be removed. The record is also
-     * removed from the hash index.
+     * removed from the hash index and the ID tree.
      *
      * @param documentationId the ID of the record to remove
      * @return true if removed, or false if the ID is not found
@@ -180,6 +306,7 @@ public class DocumentationCollection
         size--;
         records[size] = null;
         idIndex.remove(documentationId);
+        idTree.remove(documentationId);
         return true;
     }
 
