@@ -4,23 +4,24 @@
 
 This Java application helps educators organize student documentation and track student progress over time.
 
-### Problem
+## Problem
 
 Educators have to keep track of a lot of student documentation over time. This can make it difficult to keep observations organized and review a student's progress when it is time to rate their skills. This system keeps that information organized in one place.
 
-### Intended Users
+## Intended Users
 
 This project is intended for teachers and other educators who document and assess student learning and development.
 
 ## Current Development Status
 
-**Milestone 4: Stack, Queue, or Deque Workflow Component**
+**Milestone 5: Searching, Sorting, and Performance Comparison**
 
 - Milestone 1 was completed with a grade of 30/30 and no required revisions.
 - Milestone 2 added requirements, a sequential search algorithm for finding students by ID, eight JUnit 5 tests, a complexity analysis, and a performance measurement plan.
 - Milestone 3 added domain model classes, a resizable array collection for documentation records, a class diagram, a console demonstration, and additional automated tests.
-- Milestone 4 adds a Documentation Review Queue: a custom linked FIFO queue, review statuses, a review service, application integration, and twelve new automated tests.
-- All 46 automated tests pass.
+- Milestone 4 added a Documentation Review Queue: a custom linked FIFO queue, review statuses, a review service, application integration, and twelve new automated tests.
+- Milestone 5 adds sequential and binary search of documentation records by ID, insertion sort and merge sort of documentation records, application integration, twelve new automated tests, and a performance experiment with charts and analysis.
+- All 58 automated tests pass.
 
 ## Development Environment
 
@@ -31,9 +32,10 @@ This project is intended for teachers and other educators who document and asses
 
 ## Project Structure
 
-- `src/`: Java source code for the application.
+- `src/`: Java source code for the application and the performance experiment.
 - `test/`: Automated JUnit 5 tests.
-- `docs/`: Requirements, algorithm documentation, testing documentation, complexity analysis, performance plan, class diagram, design rationale, and Milestone 4 documentation.
+- `docs/`: Requirements, algorithm documentation, testing documentation, complexity analysis, performance results, class diagram, design rationale, and Milestone 3, 4 and 5 documentation.
+- `results/`: Raw search and sorting experiment results and sorting averages in CSV format.
 - `README.md`: Project overview and development progress.
 
 ## Current Java Classes
@@ -54,22 +56,33 @@ This project is intended for teachers and other educators who document and asses
 - `DocumentationQueue.java`: Custom singly linked first-in, first-out queue of documentation records.
 - `DocumentationReviewService.java`: Connects the collection to the queue. Submits records for review, processes the oldest pending record, and keeps statuses consistent.
 
+### Searching and Sorting (Milestone 5)
+
+- `DocumentationSearch.java`: Sequential search on the stored collection and binary search on an array sorted by documentation ID. Provides a separate method for checking ID order before binary search and a method for copying the collection into an array.
+- `DocumentationSearchResult.java`: Record holding the matching documentation record (or null) and the number of comparisons.
+- `DocumentationSorter.java`: Insertion sort and merge sort. Each sorts a copy, so the stored collection is never changed. Both are stable.
+- `DocumentationSortResult.java`: Record holding the sorted array, comparisons, moves, and maximum recursion depth.
+- `DocumentationOrderings.java`: The two ordering rules: documentation ID ascending, and rating highest first with the lower ID first when ratings are equal.
+- `DocumentationPerformanceExperiment.java`: Runs the search and sort experiment and writes the results to CSV files.
+
 ### Algorithm and Application
 
 - `StudentSearch.java`: Searches an array of students by ID using the sequential search algorithm from Milestone 2.
-- `StudentDocumentationApp.java`: Console application that demonstrates the classes, the collection operations, and the review workflow working together.
+- `StudentDocumentationApp.java`: Console application that demonstrates the classes, the collection operations, the review workflow, and searching and sorting working together.
 
 ### Tests
 
-- `StudentSearchTest.java`: Eight tests for sequential search.
+- `StudentSearchTest.java`: Eight tests for sequential search of students.
 - `DomainModelTest.java`: Seventeen tests for Student, ContentArea, Documentation, and basic collection behavior.
 - `DocumentationCollectionTest.java`: Nine tests for collection operations.
 - `DocumentationQueueTest.java`: Seven tests for the review queue.
 - `DocumentationReviewServiceTest.java`: Five tests for the review workflow.
+- `DocumentationSearchTest.java`: Six tests for sequential and binary search of documentation records.
+- `DocumentationSorterTest.java`: Six tests for insertion sort and merge sort.
 
 ## Resizable Array Implementation
 
-`DocumentationCollection` stores records in a `Documentation` array with a separate size counter.
+`DocumentationCollection` stores records in a Documentation array with a separate size counter.
 
 - The array starts with a capacity of 10.
 - When the array is full, `ensureCapacity()` creates an array twice as large and copies the existing records into it.
@@ -80,17 +93,17 @@ This project is intended for teachers and other educators who document and asses
 
 ### Supported Documentation Operations
 
-| Operation | Description |
-| --- | --- |
-| `add(documentation)` | Adds a record. Rejects null records and duplicate IDs. |
-| `get(index)` | Returns the record at a specified position. Throws `IndexOutOfBoundsException` for an invalid index. |
-| `findById(id)` | Returns the matching record or null if no matching record exists. |
+| Operation                  | Description                                                                                                                                    |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `add(documentation)`       | Adds a record. Rejects null records and duplicate IDs.                                                                                         |
+| `get(index)`               | Returns the record at a specified position. Throws IndexOutOfBoundsException for an invalid index.                                             |
+| `findById(id)`             | Returns the matching record or null if no matching record exists.                                                                              |
 | `updateRating(id, rating)` | Updates the rating of an existing record. Returns false if the ID is not found. Rejects ratings outside 1 to 10 when a matching record exists. |
-| `remove(id)` | Removes a record by ID. Returns false if the ID is not found. Throws `IllegalStateException` if the record is PENDING review. |
-| `displayRecords()` | Displays all stored records or a message if the collection is empty. |
-| `calculateAverageRating()` | Returns the average rating as a double or 0.0 if the collection is empty. |
-| `size()` | Returns the number of stored records. |
-| `isEmpty()` | Returns whether the collection is empty. |
+| `remove(id)`               | Removes a record by ID. Returns false if the ID is not found. Throws IllegalStateException if the record is PENDING review.                    |
+| `displayRecords()`         | Displays all stored records or a message if the collection is empty.                                                                           |
+| `calculateAverageRating()` | Returns the average rating as a double or 0.0 if the collection is empty.                                                                      |
+| `size()`                   | Returns the number of stored records.                                                                                                          |
+| `isEmpty()`                | Returns whether the collection is empty.                                                                                                       |
 
 ## Documentation Review Workflow (FR-07)
 
@@ -98,26 +111,52 @@ Records are submitted for review and reviewed in the order they were submitted.
 
 - The workflow uses a queue because the oldest submission must be reviewed first. A stack would review the newest first, and a deque offers two-ended access that this workflow does not need.
 - `DocumentationQueue` is a singly linked queue with head, tail, and size. New records join the rear and the oldest record is removed from the front. It has no fixed capacity.
-- The queue holds references to the same `Documentation` objects stored in `DocumentationCollection`, so a status change is visible everywhere.
+- The queue holds references to the same Documentation objects stored in `DocumentationCollection`, so a status change is visible everywhere.
 - A record moves only from NOT_SUBMITTED to PENDING to REVIEWED. Submitting a missing, pending, or reviewed record is rejected.
-- Peeking at or processing an empty queue throws `NoSuchElementException` without changing anything.
+- Peeking at or processing an empty queue throws NoSuchElementException without changing anything.
 
 ### Review Operations
 
-| Operation | Description |
-| --- | --- |
+| Operation             | Description                                                                                                                |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | `submitForReview(id)` | Finds the record, rejects missing, pending, or reviewed records, adds it to the rear of the queue, and sets it to PENDING. |
-| `peekNext()` | Returns the oldest pending record without removing it. Throws `NoSuchElementException` if empty. |
-| `processNext()` | Removes the oldest pending record, sets it to REVIEWED, and returns it. Throws `NoSuchElementException` if empty. |
-| `size()` | Returns the number of records waiting for review. |
-| `isEmpty()` | Returns whether no records are waiting. |
-| `displayQueue()` | Displays pending records from oldest to newest or a message if none are waiting. |
+| `peekNext()`          | Returns the oldest pending record without removing it. Throws NoSuchElementException if empty.                             |
+| `processNext()`       | Removes the oldest pending record, sets it to REVIEWED, and returns it. Throws NoSuchElementException if empty.            |
+| `size()`              | Returns the number of records waiting for review.                                                                          |
+| `isEmpty()`           | Returns whether no records are waiting.                                                                                    |
+| `displayQueue()`      | Displays pending records from oldest to newest or a message if none are waiting.                                           |
+
+## Searching and Sorting (FR-03 and FR-04)
+
+Milestone 5 revises FR-03 (search documentation) and FR-04 (sort documentation).
+
+### Search by documentation ID
+
+| Algorithm         | Works on                               | Requirement                                                        | Time                                  |
+| ----------------- | -------------------------------------- | ------------------------------------------------------------------ | ------------------------------------- |
+| Sequential search | The stored collection, in stored order | None                                                               | O(1) best, O(n) average and worst     |
+| Binary search     | An array sorted by documentation ID    | Sorted by ID, no null elements, confirmed with `requireSortedById` | O(1) best, O(log n) average and worst |
+
+- Both return the matching record or a not-found result, plus the number of comparisons.
+- A zero or negative ID is treated as not found.
+- Binary search does not re-check the order, because that would cost O(n). The caller confirms the order once.
+
+### Sort
+
+| Algorithm      | Time (best / average / worst)        | Extra space                                          | Stable |
+| -------------- | ------------------------------------ | ---------------------------------------------------- | ------ |
+| Insertion sort | O(n) / O(n²) / O(n²)                 | O(1) for sorting work; O(n) including the input copy | Yes    |
+| Merge sort     | O(n log n) / O(n log n) / O(n log n) | O(n)                                                 | Yes    |
+
+- The two sort orders are documentation ID (lowest first) and rating (highest first, then lower ID first).
+- Each sort works on a copy of the records. The stored collection and the review queue are not changed.
+- Ratings can be updated, so a rating-sorted view must be sorted again after a rating changes.
 
 ## Baseline Algorithm
 
 The student search algorithm uses sequential search to find a student by ID. It checks each student in order and returns the first matching student or null if no match is found.
 
-The method throws `IllegalArgumentException` if the supplied array is null or the target ID is zero or less.
+The method throws IllegalArgumentException if the supplied array is null or the target ID is zero or less.
 
 For this algorithm, n represents the number of elements in the student array.
 
@@ -132,17 +171,17 @@ The original algorithm from Milestone 2 was retained and integrated into the app
 
 For `DocumentationCollection`, n represents the number of documentation records currently stored.
 
-| Operation | Best Case | Worst Case |
-| --- | --- | --- |
-| `size()` | O(1) | O(1) |
-| `isEmpty()` | O(1) | O(1) |
-| `get()` | O(1) | O(1) |
-| `add()` successful | O(n) | O(n) |
-| `findById()` | O(1) | O(n) |
-| `updateRating()` | O(1) | O(n) |
-| `remove()` successful | O(n) | O(n) |
-| `displayRecords()` | O(1) if empty | O(n) |
-| `calculateAverageRating()` | O(1) if empty | O(n) |
+| Operation                  | Best Case     | Worst Case |
+| -------------------------- | ------------- | ---------- |
+| `size()`                   | O(1)          | O(1)       |
+| `isEmpty()`                | O(1)          | O(1)       |
+| `get()`                    | O(1)          | O(1)       |
+| `add()` successful         | O(n)          | O(n)       |
+| `findById()`               | O(1)          | O(n)       |
+| `updateRating()`           | O(1)          | O(n)       |
+| `remove()` successful      | O(n)          | O(n)       |
+| `displayRecords()`         | O(1) if empty | O(n)       |
+| `calculateAverageRating()` | O(1) if empty | O(n)       |
 
 Successful additions require checking existing documentation IDs for duplicates. Although appending to the underlying resizable array has an amortized cost of O(1), the complete add operation has linear time complexity.
 
@@ -152,40 +191,42 @@ Most operations require O(1) auxiliary space. Resizing temporarily requires O(n)
 
 For `DocumentationQueue`, n represents the number of records waiting in the queue.
 
-| Operation | Complexity | Reason |
-| --- | --- | --- |
-| `enqueue` | O(1) | Links one node after the tail. |
-| `peek` | O(1) | Reads the head node. |
-| `dequeue` | O(1) | Moves the head forward. |
-| `size()`, `isEmpty()` | O(1) | Size is stored in a field. |
-| `clear()` | O(1) | Resets head, tail, and size. |
-| `displayQueue()` | O(n) | Visits each waiting node once. |
+| Operation             | Complexity | Reason                         |
+| --------------------- | ---------- | ------------------------------ |
+| enqueue               | O(1)       | Links one node after the tail. |
+| peek                  | O(1)       | Reads the head node.           |
+| dequeue               | O(1)       | Moves the head forward.        |
+| `size()`, `isEmpty()` | O(1)       | Size is stored in a field.     |
+| `clear()`             | O(1)       | Resets head, tail, and size.   |
+| `displayQueue()`      | O(n)       | Visits each waiting node once. |
 
 The queue uses O(n) space, with one node per waiting record. There is no resizing, so enqueue, peek, dequeue, size, isEmpty, and clear have O(1) worst-case time complexity. Displaying the queue requires O(n) time and O(1) auxiliary space.
 
-The submitForReview(id) method also searches the collection by ID, resulting in O(m) worst-case time complexity, where m represents the number of stored documentation records. Processing the next record requires O(1) time.
+The `submitForReview(id)` method also searches the collection by ID, resulting in O(m) worst-case time complexity, where m represents the number of stored documentation records. Processing the next record requires O(1) time.
 
-See the Milestone 3 Complexity Analysis and the Milestone 4 Report for additional explanations.
+See the Milestone 3 Complexity Analysis, the Milestone 4 Report and the Milestone 5 Search and Sorting documents for additional explanations.
 
 ## Testing
 
-The application has 46 automated JUnit 5 tests. All 46 tests passed in BlueJ with zero errors and zero failures.
+The application has 58 automated JUnit 5 tests. All 58 tests passed in BlueJ with zero errors and zero failures.
 
-| Test Class | Number of Tests | Result |
-| --- | --- | --- |
-| `StudentSearchTest` | 8 | Passed |
-| `DomainModelTest` | 17 | Passed |
-| `DocumentationCollectionTest` | 9 | Passed |
-| `DocumentationQueueTest` | 7 | Passed |
-| `DocumentationReviewServiceTest` | 5 | Passed |
-| **Total** | **46** | **All Passed** |
+| Test Class                     | Number of Tests | Result         |
+| ------------------------------ | --------------- | -------------- |
+| StudentSearchTest              | 8               | Passed         |
+| DomainModelTest                | 17              | Passed         |
+| DocumentationCollectionTest    | 9               | Passed         |
+| DocumentationQueueTest         | 7               | Passed         |
+| DocumentationReviewServiceTest | 5               | Passed         |
+| DocumentationSearchTest        | 6               | Passed         |
+| DocumentationSorterTest        | 6               | Passed         |
+| **Total**                      | **58**          | **All Passed** |
 
 The tests cover:
 
 - Valid and invalid object construction.
 - Student and documentation updates.
 - Rating validation.
-- Sequential searching.
+- Sequential searching of students.
 - Adding and retrieving records.
 - Duplicate documentation IDs.
 - Invalid collection indexes.
@@ -200,24 +241,46 @@ The tests cover:
 - Rejection of duplicate and missing submissions.
 - Blocking removal of pending records.
 - Records remaining in the collection after review.
+- Sequential and binary search for first, middle, last, missing and invalid IDs.
+- The binary search precondition (sorted order, no null elements).
+- Empty and single-record search and sort.
+- Insertion sort and merge sort on unsorted, sorted and reverse-sorted data.
+- Equal ratings ordered by ID, and stable ordering of equal keys.
+- Both sorts giving the same result, with no record lost or duplicated.
+- Sorting leaving the stored collection and review status unchanged.
 
 Fictional student information is used in the tests and application demonstration.
 
-## Performance Measurement Plan
+## Performance Experiment (Milestone 5)
 
-I plan to test the student search algorithm using datasets of 100, 500, 1,000, 5,000, and 10,000 students.
+`DocumentationPerformanceExperiment` compares sequential search with binary search, and insertion sort with merge sort, on documentation records.
 
-I will measure the number of comparisons and execution time for different search situations, repeating each test ten times.
+- **Search:** five input sizes (100, 500, 1,000, 2,000, 5,000) and four targets (beginning, middle, end, missing). Comparison counts are recorded. Each result is checked before it is recorded.
+- **Sort:** the same five sizes with random, already-sorted and reverse-sorted input, and three timed trials per condition. Comparisons, moves, maximum recursion depth and elapsed time are recorded. Each sorted result is verified before it is recorded.
+- The experiment uses a fixed random seed, a warm-up before timing, and one source dataset shared by both algorithms in each condition.
 
-Actual performance measurements have not been collected yet.
+Selected results at 5,000 records:
+
+| Measure                     | Sequential search | Binary search |
+| --------------------------- | ----------------- | ------------- |
+| Comparisons, middle target  | 2,501             | 12            |
+| Comparisons, missing target | 5,000             | 13            |
+
+| Input          | Insertion sort comparisons | Merge sort comparisons | Insertion sort time | Merge sort time |
+| -------------- | -------------------------- | ---------------------- | ------------------- | --------------- |
+| Random         | 6,150,535                  | 55,220                 | 49.771 ms           | 1.358 ms        |
+| Already sorted | 4,999                      | 32,004                 | 0.072 ms            | 0.806 ms        |
+| Reverse sorted | 12,497,500                 | 29,804                 | 105.673 ms          | 0.715 ms        |
+
+Search counts are exact; sorting counts and times in the table summarize three trials. Times were measured on one computer and vary from run to run. See the Milestone 5 Performance Analysis for the full interpretation and recommendation.
 
 ## How to Run
 
 ### Run the Application
 
 1. Open the project in BlueJ. If starting from the GitHub source files, create a BlueJ project and import the Java files from the `src` folder.
-2. Make sure all nine application source files are included in the project: `Student`, `ContentArea`, `Documentation`, `ReviewStatus`, `DocumentationCollection`, `DocumentationQueue`, `DocumentationReviewService`, `StudentSearch`, and `StudentDocumentationApp`.
-3. Click **Compile**.
+2. Make sure all fifteen source files are included in the project: Student, ContentArea, Documentation, ReviewStatus, DocumentationCollection, DocumentationQueue, DocumentationReviewService, StudentSearch, DocumentationSearchResult, DocumentationSearch, DocumentationOrderings, DocumentationSortResult, DocumentationSorter, DocumentationPerformanceExperiment, and StudentDocumentationApp.
+3. Click Compile.
 4. Right-click `StudentDocumentationApp`.
 5. Select `void main(String[] args)`.
 6. Accept the default arguments and run the application.
@@ -232,6 +295,11 @@ The BlueJ terminal will display the application demonstration, including:
 - Calculating the average rating.
 - Submitting four records for review.
 - Displaying the review queue in submission order.
+- Searching for documentation IDs with sequential search and binary search.
+- Sorting the records by rating and by ID with insertion sort and merge sort.
+- Updating a rating and sorting again.
+- Two optional questions (a documentation ID to search for, and a sort order). Press Enter at each question to skip it.
+- Confirming that the stored collection and the review queue are unchanged by searching and sorting.
 - Inspecting the next record without removing it.
 - Processing records in first-in, first-out order.
 - Confirming all records remain in the collection with the REVIEWED status.
@@ -241,10 +309,35 @@ The BlueJ terminal will display the application demonstration, including:
 
 ### Run the Tests
 
-1. Make sure the five JUnit 5 test classes from the `test` folder are included in the BlueJ project.
+1. Make sure the seven JUnit 5 test classes from the `test` folder are included in the BlueJ project.
 2. Compile the project.
-3. Right-click each test class and select **Test All**, or use the **Run Tests** option to run all test classes.
-4. Verify that all 46 tests pass with zero errors and zero failures.
+3. Right-click each test class and select Test All, or use the Run Tests option to run all test classes.
+4. Verify that all 58 tests pass with zero errors and zero failures.
+
+### Run the Performance Experiment
+
+1. Compile the project.
+2. Right-click `DocumentationPerformanceExperiment` and select `void main(String[] args)`.
+3. The terminal shows the search table and the sort averages. The program writes `Milestone5_SearchResults.csv`, `Milestone5_SortResults.csv` and `Milestone5_SortSummary.csv` to the BlueJ project folder.
+
+## Milestone 5 Documentation
+
+- [Requirements Update](docs/Milestone5Requirements.md)
+- [Search Design and Pseudocode](docs/Milestone5Search.md)
+- [Sorting Design and Pseudocode](docs/Milestone5Sorting.md)
+- [Design Note](docs/Milestone5_DesignNote.md)
+- [Performance Analysis](docs/Milestone5_PerformanceAnalysis.md)
+- [Search Chart](docs/Milestone5_SearchChart.png)
+- [Sort Chart](docs/Milestone5_SortChart.png)
+- [Search Results (raw)](results/Milestone5_SearchResults.csv)
+- [Sort Results (raw)](results/Milestone5_SortResults.csv)
+- [Sort Results (averages)](results/Milestone5_SortSummary.csv)
+- [Performance Output](docs/Milestone5_PerformanceOutput.txt)
+- [Application Output](docs/Milestone5_ApplicationOutput.txt)
+- [Search Test Results](docs/Milestone5_SearchTestResults.png)
+- [Sort Test Results](docs/Milestone5_SortTestResults.png)
+- [All Test Results](docs/Milestone5_AllTestResults.png)
+- [Compilation Evidence](docs/Milestone5_Compilation.png)
 
 ## Milestone 4 Documentation
 
@@ -253,7 +346,7 @@ The BlueJ terminal will display the application demonstration, including:
 - [Review Service Test Results](docs/Milestone4_ReviewServiceTestResults.png)
 - [All Test Results](docs/Milestone4_AllTestResults.png)
 - [Application Output](docs/Milestone4_ApplicationOutput.txt)
-- [Milestone 4 Report](docs/Milestone4Report_Final.docx)
+- [Milestone 4 Report](docs/Milestone4Report.docx)
 - [Compilation Evidence](docs/Milestone4_Compilation.png)
 - [Compilation Confirmation](docs/Milestone4_CompilationConfirmation.png)
 
@@ -267,16 +360,20 @@ The BlueJ terminal will display the application demonstration, including:
 
 ## Current Limitations
 
-- The application currently uses a console demonstration with sample data rather than an interactive menu.
+- The application currently uses a console demonstration with sample data and two optional questions, rather than an interactive menu.
 - Records are stored in memory and are not retained when the application closes.
 - Students are stored in a standard array rather than a resizable student collection.
 - Duplicate student IDs are not yet checked by a student collection.
-- Searching by ID requires a sequential search.
+- Documentation can be searched only by documentation ID. Searching by student name or content area is not supported.
+- Documentation can be sorted only by ID or by rating (highest first, then ID).
+- The application uses binary search on a copy sorted by ID. The caller must confirm the order before searching.
+- A rating-sorted view is out of date after a rating changes and must be sorted again.
 - The documentation array does not shrink after records are removed.
 - Dates are stored as text and are not checked for a valid calendar date.
-- `Documentation.toString()` currently displays only the documentation ID, student name, and content area.
+- `Documentation.toString()` currently displays only the documentation ID, student name, and content area. The application prints its own description of each record when it shows search and sort results.
 - `StudentSearch` assumes that the supplied array does not contain null elements.
-- Performance measurements have not been collected yet.
+- The Milestone 2 performance plan for student search (10,000 students, ten repetitions) was not carried out. Milestone 5 measured documentation search and sorting instead.
+- The Milestone 5 experiment used five sizes (100 to 5,000), one computer, and three timing trials. Nearly sorted data was not tested, and times vary from run to run.
 - The review workflow is strictly first-in, first-out. It does not support priorities, withdrawing a pending record, or reviewing records out of order.
 - `submitForReview(id)` searches the collection linearly by ID.
 - The review workflow assumes that one review service manages the collection and that review statuses are changed only through that service.
@@ -286,8 +383,8 @@ The BlueJ terminal will display the application demonstration, including:
 Future development may include:
 
 - A separate collection for student records.
-- Additional search options.
-- Sorting documentation records.
+- Searching documentation by student, content area or date.
+- Sorting by additional fields, such as date.
 - Tracking individual student progress across date ranges.
 - Improved documentation output.
 - Permanent data storage.
@@ -297,7 +394,9 @@ Future development may include:
 
 ## AI-Use Disclosure
 
-I used ChatGPT to help me understand queue concepts, identify potential edge cases in my workflow, suggest test conditions, and check my complexity analysis for accuracy and clarity. I wrote and verified the final implementation myself and tested the application in BlueJ, where all 46 automated tests passed.
+**Milestone 4:** I used ChatGPT to help me understand queue concepts, identify potential edge cases in my workflow, suggest test conditions, and check my complexity analysis for accuracy and clarity. I wrote and verified the final implementation myself and tested the application in BlueJ, where all 46 automated tests passed.
+
+**Milestone 5:** I used ChatGPT for explanations of searching, sorting, comparators, stability, and complexity,  rubric-based reviews, and GitHub organization. I reviewed the definitions and revised the documentation to clarify the scope of unique IDs, recursion depth, and preservation of the original collection. I compiled and ran the application in BlueJ, verified all 58 automated tests passed with zero errors and failures, and ran the performance experiment to obtain the recorded results. The reported measurements come from the application experiment, not AI-generated estimates.
 
 ## Author
 
