@@ -35,7 +35,8 @@ public final class DocumentationSorter
      *
      * <p>Comparisons: n - 1 at best (already sorted), about n squared / 2 at
      * worst (reverse order). Extra storage for the sorting itself: constant.
-     * moves counts one-place shifts.</p>
+     * The whole method also builds a copy of the input, which needs storage
+     * proportional to n. moves counts one-place shifts.</p>
      *
      * @param records    the records to sort; not changed
      * @param comparator the ordering rule
@@ -82,8 +83,11 @@ public final class DocumentationSorter
      * the left half is taken first, which keeps the sort stable.
      *
      * <p>Comparisons: about n log n in every case. Extra storage for the
-     * sorting itself: one helper array of the same length. moves counts
-     * copies into the helper array and writes back.</p>
+     * sorting itself: one helper array of the same length plus recursive
+     * call stack space of about log n, which is proportional to n overall.
+     * The copy of the input is also proportional to n. moves counts copies
+     * into the helper array and writes back, including a record that is
+     * copied to the same index it already had.</p>
      *
      * @param records    the records to sort; not changed
      * @param comparator the ordering rule
