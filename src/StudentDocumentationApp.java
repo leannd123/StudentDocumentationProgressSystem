@@ -7,22 +7,25 @@ import java.util.Scanner;
  *
  * <p>Console demonstration of the documentation collection, the review
  * queue (Milestone 4), searching and sorting (Milestone 5), and the hash
- * index by documentation ID (Milestone 6). Sorting works on copies, so it
- * never changes the stored collection or the review queue. The hash index is
- * kept in step with the collection by the collection itself.</p>
+ * index by documentation ID (Milestone 6), and the binary search tree
+ * ordered by documentation ID (Milestone 7). Sorting works on copies, so it
+ * never changes the stored collection or the review queue. The hash index
+ * and the tree are kept in step with the collection by the collection
+ * itself.</p>
  *
  * @author LeAnn Johnson
- * @version 6.0
+ * @version 7.0
  */
 public class StudentDocumentationApp
 {
     public static void main(String[] args)
     {
         System.out.println("Project: Student Documentation & Progress System");
-        System.out.println("Current Stage: Milestone 6");
+        System.out.println("Current Stage: Milestone 7");
         System.out.println("Linear Workflow Processing: Documentation Review Queue");
         System.out.println("Searching and Sorting: ID search, rating order");
         System.out.println("Key-Based Retrieval: hash index by documentation ID");
+        System.out.println("Tree-Based Retrieval: BST by documentation ID");
 
         Student student1 = new Student(101, "Emma", 4, "Oak School", "Class A");
         Student student2 = new Student(102, "Noah", 5, "Oak School", "Class A");
@@ -107,6 +110,7 @@ public class StudentDocumentationApp
         demonstrateSort(collection, ByCriterion.ID);
 
         demonstrateKeyBasedRetrieval(collection, student2, math);
+        demonstrateIdTree(student2, math);
 
         runInteractiveSection(collection);
 
@@ -168,6 +172,10 @@ public class StudentDocumentationApp
                 + collection.indexStatistics().size()
                 + " (collection size " + collection.size() + ")");
         System.out.println("Remove ID 1002 again: " + collection.remove(1002));
+        System.out.println("ID tree after removal: "
+                + collection.idTreeSize() + " records, height "
+                + collection.idTreeHeight() + ", consistent with the "
+                + "collection: " + collection.idTreeIsConsistent());
 
         Student[] students = { student1, student2 };
 
@@ -304,6 +312,100 @@ public class StudentDocumentationApp
         System.out.println("Used buckets: " + stats.usedBuckets()
                 + ", collisions: " + stats.collisionCount()
                 + ", longest chain: " + stats.maximumChainLength());
+    }
+
+    private static void demonstrateIdTree(Student student,
+            ContentArea contentArea)
+    {
+        System.out.println("\n=== Milestone 7: Documentation ID Tree ===");
+        System.out.println("The collection keeps a binary search tree "
+                + "ordered by documentation ID. It holds the same objects "
+                + "as the array and is updated on add and remove.");
+
+        DocumentationCollection tree = new DocumentationCollection();
+        int[] ids = { 1040, 1020, 1070, 1010, 1030, 1050, 1090, 1060 };
+
+        for (int id : ids)
+        {
+            tree.add(new Documentation(id, student, contentArea,
+                    "2026-12-01", "Counting", "Tree demo record " + id,
+                    5, null));
+        }
+
+        System.out.println("\n--- Insertion in this order: "
+                + Arrays.toString(ids) + " ---");
+        System.out.println("Records: " + tree.idTreeSize()
+                + ", tree height: " + tree.idTreeHeight());
+        System.out.println("Array order is unchanged: "
+                + describeIds(tree.get(0), tree.get(1), tree.get(2)) + " ...");
+
+        System.out.println("\n--- Traversals (IDs) ---");
+        System.out.println("Preorder:    " + idList(tree.idTreePreorder()));
+        System.out.println("Inorder:     " + idList(tree.recordsInIdOrder()));
+        System.out.println("Postorder:   " + idList(tree.idTreePostorder()));
+        System.out.println("Level order: " + idList(tree.idTreeLevelOrder()));
+
+        System.out.println("\n--- Lowest, highest and range ---");
+        System.out.println("Lowest ID: "
+                + tree.lowestIdRecord().getDocumentationId());
+        System.out.println("Highest ID: "
+                + tree.highestIdRecord().getDocumentationId());
+        System.out.println("IDs from 1025 to 1065: "
+                + idList(tree.recordsInIdRange(1025, 1065)));
+
+        System.out.println("\n--- Duplicate ID is rejected ---");
+        try
+        {
+            tree.add(new Documentation(1050, student, contentArea,
+                    "2026-12-01", "Counting", "A second record with ID 1050",
+                    5, null));
+            System.out.println("Duplicate was added (unexpected).");
+        }
+        catch (IllegalArgumentException e)
+        {
+            System.out.println("Rejected: " + e.getMessage());
+        }
+        System.out.println("Records: " + tree.idTreeSize());
+
+        System.out.println("\n--- Removal keeps the tree in step ---");
+        removeAndShow(tree, 1010, "leaf");
+        removeAndShow(tree, 1050, "one child");
+        removeAndShow(tree, 1070, "two children");
+        System.out.println("Remove ID 1010 again: " + tree.remove(1010));
+        System.out.println("Tree consistent with the collection: "
+                + tree.idTreeIsConsistent());
+    }
+
+    private static void removeAndShow(DocumentationCollection tree,
+            int id, String kind)
+    {
+        boolean removed = tree.remove(id);
+
+        System.out.println("Removed " + kind + " ID " + id + ": " + removed
+                + " -> inorder " + idList(tree.recordsInIdOrder())
+                + ", height " + tree.idTreeHeight());
+    }
+
+    private static String describeIds(Documentation... records)
+    {
+        StringBuilder text = new StringBuilder();
+
+        for (Documentation record : records)
+        {
+            if (text.length() > 0)
+            {
+                text.append(", ");
+            }
+
+            text.append(record.getDocumentationId());
+        }
+
+        return text.toString();
+    }
+
+    private static String idList(java.util.List<Documentation> records)
+    {
+        return "[" + describeIds(records.toArray(new Documentation[0])) + "]";
     }
 
     private static String describeLookup(DocumentationSearchResult result)
