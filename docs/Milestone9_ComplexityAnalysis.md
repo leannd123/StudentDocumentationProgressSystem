@@ -39,7 +39,7 @@ The graph is an adjacency list: a `LinkedHashMap` from each vertex to a `LinkedH
 | --- | --- |
 | Sparse and dense graphs | With E near V, a traversal costs about Θ(V). With E near V², it costs about Θ(V²). An adjacency list always costs Θ(V + E); a matrix traversal costs Θ(V²) however few edges there are, and needs V² cells of storage. The follow-up graph is sparse, so the list is the better fit. |
 | Both experiment conditions | Both have E growing linearly with V (2V and 10V), so both are sparse in the formal sense. The 10V condition is called "denser" because it has five times as many edges per vertex. |
-| Disconnected components | A traversal reaches only the component of its start vertex, so its cost is Θ(Vr + Er) for that part. Records in other components are never examined. Finding every component needs one traversal per unvisited vertex, with a visited set shared between them. |
+| Disconnected directed graphs | A traversal reaches only the portion reachable from its start vertex, so its cost is Θ(Vr + Er) for that portion. Records that cannot be reached from the start are never examined. To cover every vertex, a traversal must be restarted from each unvisited vertex, with a visited set shared between them. |
 | Directed versus undirected counts | In a directed graph every edge is stored once. An undirected graph stores each edge in both neighbor lists, so it holds 2E adjacency entries for E logical edges, and a traversal examines 2E entries. This graph is directed, so A to B and B to A would be two separate edges. |
 | Cycles | A visited set means every vertex is processed once, so a cycle cannot cause an endless traversal. |
 
