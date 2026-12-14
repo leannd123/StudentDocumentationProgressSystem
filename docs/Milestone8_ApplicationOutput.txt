@@ -1,0 +1,199 @@
+
+Sort by rating (highest first), then ID:
+  Before (stored order):
+    ID 1001 | Rating 10 | Emma | Mathematics | PENDING
+    ID 1002 | Rating 8 | Emma | Social Emotional | PENDING
+    ID 1003 | Rating 9 | Noah | Mathematics | PENDING
+    ID 1004 | Rating 10 | Noah | Social Emotional | PENDING
+  After insertion sort: 6 comparisons, 3 shifts
+    ID 1001 | Rating 10 | Emma | Mathematics | PENDING
+    ID 1004 | Rating 10 | Noah | Social Emotional | PENDING
+    ID 1003 | Rating 9 | Noah | Mathematics | PENDING
+    ID 1002 | Rating 8 | Emma | Social Emotional | PENDING
+  After merge sort: 5 comparisons, 16 copies
+    ID 1001 | Rating 10 | Emma | Mathematics | PENDING
+    ID 1004 | Rating 10 | Noah | Social Emotional | PENDING
+    ID 1003 | Rating 9 | Noah | Mathematics | PENDING
+    ID 1002 | Rating 8 | Emma | Social Emotional | PENDING
+  Both algorithms give the same order: true
+  Stored collection order unchanged: true
+
+--- Sort by documentation ID ---
+
+Sort by documentation ID (lowest first):
+  Before (stored order):
+    ID 1001 | Rating 10 | Emma | Mathematics | PENDING
+    ID 1002 | Rating 8 | Emma | Social Emotional | PENDING
+    ID 1003 | Rating 9 | Noah | Mathematics | PENDING
+    ID 1004 | Rating 10 | Noah | Social Emotional | PENDING
+  After insertion sort: 3 comparisons, 0 shifts
+    ID 1001 | Rating 10 | Emma | Mathematics | PENDING
+    ID 1002 | Rating 8 | Emma | Social Emotional | PENDING
+    ID 1003 | Rating 9 | Noah | Mathematics | PENDING
+    ID 1004 | Rating 10 | Noah | Social Emotional | PENDING
+  After merge sort: 4 comparisons, 16 copies
+    ID 1001 | Rating 10 | Emma | Mathematics | PENDING
+    ID 1002 | Rating 8 | Emma | Social Emotional | PENDING
+    ID 1003 | Rating 9 | Noah | Mathematics | PENDING
+    ID 1004 | Rating 10 | Noah | Social Emotional | PENDING
+  Both algorithms give the same order: true
+  Stored collection order unchanged: true
+
+=== Milestone 6: Key-Based Retrieval ===
+The collection keeps a hash index (separate chaining) from documentation ID to the stored record.
+It holds the same objects as the array, not copies, and the collection updates it on add and remove.
+
+--- Lookup by ID through the index ---
+ID 1003: found after 1 equals check(s) | ID 1003 | Rating 9 | Noah | Mathematics | PENDING
+ID 9999: not found after 1 equals check(s)
+
+--- Duplicate ID is rejected ---
+Rejected: Duplicate documentation ID
+Size before: 4, after: 4
+Original record 1001 kept: true
+
+--- Rating update is seen through the index ---
+Rating of 1003 via index: 6
+Rating of 1003 via array: 6
+
+--- Index structure ---
+Records: 4, capacity: 11, load factor: 0.36, resizes: 0
+Used buckets: 4, collisions: 0, longest chain: 1
+
+=== Milestone 7: Documentation ID Tree ===
+The collection keeps a binary search tree ordered by documentation ID. It holds the same objects as the array and is updated on add and remove.
+
+--- Insertion in this order: [1040, 1020, 1070, 1010, 1030, 1050, 1090, 1060] ---
+Records: 8, tree height: 3
+Array order is unchanged: 1040, 1020, 1070 ...
+
+--- Traversals (IDs) ---
+Preorder:    [1040, 1020, 1010, 1030, 1070, 1050, 1060, 1090]
+Inorder:     [1010, 1020, 1030, 1040, 1050, 1060, 1070, 1090]
+Postorder:   [1010, 1030, 1020, 1060, 1050, 1090, 1070, 1040]
+Level order: [1040, 1020, 1070, 1010, 1030, 1050, 1090, 1060]
+
+--- Lowest, highest and range ---
+Lowest ID: 1010
+Highest ID: 1090
+IDs from 1025 to 1065: [1030, 1040, 1050, 1060]
+
+--- Duplicate ID is rejected ---
+Rejected: Duplicate documentation ID
+Records: 8
+
+--- Removal keeps the tree in step ---
+Removed leaf ID 1010: true -> inorder [1020, 1030, 1040, 1050, 1060, 1070, 1090], height 3
+Removed one child ID 1050: true -> inorder [1020, 1030, 1040, 1060, 1070, 1090], height 2
+Removed two children ID 1070: true -> inorder [1020, 1030, 1040, 1060, 1090], height 2
+Remove ID 1010 again: false
+Tree consistent with the collection: true
+
+=== Milestone 8: Priority Review Queue ===
+Records are reviewed lowest rating first. If the ratings are equal, the record submitted earlier comes first; then the lower documentation ID.
+
+--- Empty queue ---
+Records waiting: 0
+Peek: No records are waiting for priority review
+Process: No records are waiting for priority review
+
+--- Submit records for priority review ---
+Submitted ID 1203 (rating 5). Next to review: ID 1203
+Submitted ID 1201 (rating 8). Next to review: ID 1203
+Submitted ID 1206 (rating 3). Next to review: ID 1206
+Submitted ID 1202 (rating 5). Next to review: ID 1206
+Submitted ID 1205 (rating 9). Next to review: ID 1206
+Submitted ID 1204 (rating 3). Next to review: ID 1206
+Submitted ID 1207 (rating 7). Next to review: ID 1206
+
+Records waiting: 7
+Next record (not removed): ID 1206
+Records waiting: 7
+
+--- Pending records in priority order ---
+1. ID 1206 | rating 3 | submission 3 | Emma
+2. ID 1204 | rating 3 | submission 6 | Emma
+3. ID 1203 | rating 5 | submission 1 | Emma
+4. ID 1202 | rating 5 | submission 4 | Emma
+5. ID 1207 | rating 7 | submission 7 | Emma
+6. ID 1201 | rating 8 | submission 2 | Emma
+7. ID 1205 | rating 9 | submission 5 | Emma
+Queue unchanged, records waiting: 7
+
+--- Equal ratings use submission order ---
+IDs 1206 and 1204 both have rating 3. 1206 was submitted first, so it comes before 1204.
+IDs 1203 and 1202 both have rating 5. 1203 was submitted first, so it comes before 1202.
+
+--- Priority change ---
+ID 1205 has rating 9. Update its rating to 2.
+Next record: ID 1205
+Queue consistent with the collection: true
+
+--- Synchronization with other structures ---
+Remove pending ID 1205: Cannot remove a record that is waiting for review
+Submit ID 1205 to the FIFO queue: Record is already waiting for review
+
+--- Process in priority order ---
+1. ID 1205 (rating 2) is now REVIEWED
+2. ID 1206 (rating 3) is now REVIEWED
+3. ID 1204 (rating 3) is now REVIEWED
+4. ID 1203 (rating 5) is now REVIEWED
+5. ID 1202 (rating 5) is now REVIEWED
+6. ID 1207 (rating 7) is now REVIEWED
+7. ID 1201 (rating 8) is now REVIEWED
+
+Records waiting: 0
+No records are waiting for priority review.
+Records still in the collection: 7
+Queue consistent with the collection: true
+
+--- Try it yourself (press Enter at each question to skip it) ---
+Documentation ID to search for: 
+Sort criterion (1 = rating then ID, 2 = ID): 
+
+Review Queue after searching and sorting (unchanged, oldest first):
+1. Documentation ID: 1001, Student: Emma, Content Area: Mathematics
+2. Documentation ID: 1002, Student: Emma, Content Area: Social Emotional
+3. Documentation ID: 1003, Student: Noah, Content Area: Mathematics
+4. Documentation ID: 1004, Student: Noah, Content Area: Social Emotional
+Pending records: 4
+
+Next Record to Review (not removed):
+Documentation ID: 1001, Student: Emma, Content Area: Mathematics
+Pending records: 4
+
+Process First Record:
+Reviewed: Documentation ID: 1001, Student: Emma, Content Area: Mathematics
+Status: REVIEWED
+Pending records: 3
+
+Process Remaining Records:
+Reviewed: Documentation ID: 1002, Student: Emma, Content Area: Social Emotional (REVIEWED)
+Reviewed: Documentation ID: 1003, Student: Noah, Content Area: Mathematics (REVIEWED)
+Reviewed: Documentation ID: 1004, Student: Noah, Content Area: Social Emotional (REVIEWED)
+
+Original Collection After Review:
+Records still stored: 4
+1001 - REVIEWED
+1002 - REVIEWED
+1003 - REVIEWED
+1004 - REVIEWED
+
+Process Empty Queue:
+Cannot process: The review queue is empty.
+
+Remove Documentation Record:
+Documentation ID: 1001, Student: Emma, Content Area: Mathematics
+Documentation ID: 1003, Student: Noah, Content Area: Mathematics
+Documentation ID: 1004, Student: Noah, Content Area: Social Emotional
+Remaining records: 3
+
+After removal, the hash index agrees:
+Lookup of ID 1002: not found after 0 equals check(s)
+Lookup of ID 1003: found after 1 equals check(s) | ID 1003 | Rating 6 | Noah | Mathematics | REVIEWED
+Indexed records: 3 (collection size 3)
+Remove ID 1002 again: false
+ID tree after removal: 3 records, height 2, consistent with the collection: true
+
+Student Search:
+Found: Noah, Age 5, Oak School, Class A
