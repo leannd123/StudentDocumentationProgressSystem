@@ -557,7 +557,7 @@ The BlueJ terminal will display the application demonstration, including:
 - [Milestone 7 Report](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/docs/Milestone7Report.docx)
 - [Requirements Update](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/docs/Milestone7Requirements.md)
 - [Performance Analysis](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/docs/Milestone7_PerformanceAnalysis.md)
-- [Tree Height Chart](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/docs/Milestone7_TreeHeightChart.png)
+- [Tree Height Chart](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/docs/Milestone7_TreeHeightChart%20%283%29.png)
 - [Search Performance Chart](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/docs/Milestone7_SearchPerformanceChart.png)
 - [Tree Results (raw)](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/results/Milestone7_TreeResults.csv)
 - [Performance Output](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/docs/Milestone7_PerformanceOutput.txt)
