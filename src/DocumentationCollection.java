@@ -21,14 +21,14 @@ import java.util.NoSuchElementException;
  * without sorting the array.</p>
  *
  * @author LeAnn Johnson
- * @version 7.0
+ * @version 10.0
  */
 public class DocumentationCollection
 {
     private Documentation[] records;
     private int size;
-    private final DocumentationIndex idIndex = new DocumentationIndex();
-    private final DocumentationTree idTree = new DocumentationTree();
+    private DocumentationIndex idIndex = new DocumentationIndex();
+    private DocumentationTree idTree = new DocumentationTree();
 
     /**
      * Creates an empty documentation collection
@@ -308,6 +308,49 @@ public class DocumentationCollection
         idIndex.remove(documentationId);
         idTree.remove(documentationId);
         return true;
+    }
+
+    /**
+     * Rebuilds the hash index and the ID tree from the array, which is the
+     * authoritative copy. Use it to repair either derived structure.
+     * The array is not changed.
+     */
+    public void rebuildDerivedStructures()
+    {
+        DocumentationIndex newIndex = new DocumentationIndex();
+        DocumentationTree newTree = new DocumentationTree();
+
+        for (int i = 0; i < size; i++)
+        {
+            newIndex.add(records[i]);
+            newTree.add(records[i]);
+        }
+
+        idIndex = newIndex;
+        idTree = newTree;
+    }
+
+    /**
+     * Test seam: removes a record from the hash index only, which makes
+     * the index disagree with the array. Used to prove that the system
+     * validator detects the problem. Not for normal use.
+     *
+     * @param documentationId the ID to remove from the index
+     */
+    void removeFromIndexOnlyForTesting(int documentationId)
+    {
+        idIndex.remove(documentationId);
+    }
+
+    /**
+     * Test seam: removes a record from the ID tree only, which makes the
+     * tree disagree with the array. Not for normal use.
+     *
+     * @param documentationId the ID to remove from the tree
+     */
+    void removeFromTreeOnlyForTesting(int documentationId)
+    {
+        idTree.remove(documentationId);
     }
 
     /**

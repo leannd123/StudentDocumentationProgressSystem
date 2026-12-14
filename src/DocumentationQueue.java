@@ -146,6 +146,26 @@ public class DocumentationQueue
     }
 
     /**
+     * Returns a copy of the waiting records from front to rear. The queue is
+     * not changed. Used by the system validator.
+     *
+     * @return the waiting records, oldest first
+     */
+    public java.util.List<Documentation> snapshot()
+    {
+        java.util.List<Documentation> records = new java.util.ArrayList<>();
+        Node current = head;
+
+        while (current != null)
+        {
+            records.add(current.documentation);
+            current = current.next;
+        }
+
+        return java.util.Collections.unmodifiableList(records);
+    }
+
+    /**
      * Displays the waiting records from front to rear,
      * or a message if the queue is empty.
      */

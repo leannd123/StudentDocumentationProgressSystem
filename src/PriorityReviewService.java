@@ -257,4 +257,55 @@ public class PriorityReviewService
 
         return true;
     }
+
+    /**
+     * Returns a copy of the heap's entries (in the heap's own arrangement,
+     * not in review order). Used by the system validator.
+     *
+     * @return the entries currently in the priority queue
+     */
+    public List<ReviewEntry> entries()
+    {
+        return new ArrayList<>(heap.snapshot());
+    }
+
+    /**
+     * @return true if the heap itself obeys the heap rule
+     */
+    public boolean heapIsValid()
+    {
+        return heap.isValidHeap();
+    }
+
+    /**
+     * Repairs the priority queue from the collection. Every entry whose
+     * record is still the collection's record for that ID and is still
+     * PENDING is kept, with its original submission number, and receives the
+     * record's current rating. Entries that no longer qualify, and second
+     * entries for the same record, are dropped.
+     *
+     * @return the number of entries in the rebuilt queue
+     */
+    public int rebuild()
+    {
+        List<ReviewEntry> old = new ArrayList<>(heap.snapshot());
+        old.sort(ReviewEntry.PRIORITY_ORDER);
+        heap.clear();
+        Set<Integer> seen = new HashSet<>();
+
+        for (ReviewEntry entry : old)
+        {
+            Documentation record = entry.record();
+
+            if (record.getReviewStatus() == ReviewStatus.PENDING
+                && collection.findById(record.getDocumentationId()) == record
+                && seen.add(record.getDocumentationId()))
+            {
+                heap.add(new ReviewEntry(
+                    record, record.getRating(), entry.sequenceNumber()));
+            }
+        }
+
+        return heap.size();
+    }
 }

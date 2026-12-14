@@ -105,6 +105,17 @@ public class DocumentationReviewService
     }
 
     /**
+     * Returns a copy of the records waiting in the first-in, first-out
+     * queue, oldest first. The queue is not changed.
+     *
+     * @return the waiting records
+     */
+    public java.util.List<Documentation> queuedRecords()
+    {
+        return queue.snapshot();
+    }
+
+    /**
      * Displays the pending records from oldest to newest.
      */
     public void displayQueue()
