@@ -7,25 +7,27 @@ import java.util.Scanner;
  *
  * <p>Console demonstration of the documentation collection, the review
  * queue (Milestone 4), searching and sorting (Milestone 5), and the hash
- * index by documentation ID (Milestone 6), and the binary search tree
- * ordered by documentation ID (Milestone 7). Sorting works on copies, so it
+ * index by documentation ID (Milestone 6), the binary search tree
+ * ordered by documentation ID (Milestone 7), and the priority review
+ * queue built on a binary heap (Milestone 8). Sorting works on copies, so it
  * never changes the stored collection or the review queue. The hash index
  * and the tree are kept in step with the collection by the collection
  * itself.</p>
  *
  * @author LeAnn Johnson
- * @version 7.0
+ * @version 8.0
  */
 public class StudentDocumentationApp
 {
     public static void main(String[] args)
     {
         System.out.println("Project: Student Documentation & Progress System");
-        System.out.println("Current Stage: Milestone 7");
+        System.out.println("Current Stage: Milestone 8");
         System.out.println("Linear Workflow Processing: Documentation Review Queue");
         System.out.println("Searching and Sorting: ID search, rating order");
         System.out.println("Key-Based Retrieval: hash index by documentation ID");
         System.out.println("Tree-Based Retrieval: BST by documentation ID");
+        System.out.println("Priority Review: lowest rating first (heap)");
 
         Student student1 = new Student(101, "Emma", 4, "Oak School", "Class A");
         Student student2 = new Student(102, "Noah", 5, "Oak School", "Class A");
@@ -111,6 +113,7 @@ public class StudentDocumentationApp
 
         demonstrateKeyBasedRetrieval(collection, student2, math);
         demonstrateIdTree(student2, math);
+        demonstratePriorityReview(student1, math);
 
         runInteractiveSection(collection);
 
@@ -374,6 +377,133 @@ public class StudentDocumentationApp
         System.out.println("Remove ID 1010 again: " + tree.remove(1010));
         System.out.println("Tree consistent with the collection: "
                 + tree.idTreeIsConsistent());
+    }
+
+    private static void demonstratePriorityReview(Student student,
+            ContentArea contentArea)
+    {
+        System.out.println("\n=== Milestone 8: Priority Review Queue ===");
+        System.out.println("Records are reviewed lowest rating first. If the "
+                + "ratings are equal, the record submitted earlier comes "
+                + "first; then the lower documentation ID.");
+
+        DocumentationCollection collection = new DocumentationCollection();
+        PriorityReviewService priority =
+                new PriorityReviewService(collection);
+
+        int[][] data = {
+            { 1203, 5 }, { 1201, 8 }, { 1206, 3 }, { 1202, 5 },
+            { 1205, 9 }, { 1204, 3 }, { 1207, 7 }
+        };
+
+        for (int[] row : data)
+        {
+            collection.add(new Documentation(row[0], student, contentArea,
+                    "2026-12-01", "Counting", "Priority demo record " + row[0],
+                    row[1], null));
+        }
+
+        System.out.println("\n--- Empty queue ---");
+        System.out.println("Records waiting: " + priority.size());
+
+        try
+        {
+            priority.peekNext();
+        }
+        catch (java.util.NoSuchElementException e)
+        {
+            System.out.println("Peek: " + e.getMessage());
+        }
+
+        try
+        {
+            priority.processNext();
+        }
+        catch (java.util.NoSuchElementException e)
+        {
+            System.out.println("Process: " + e.getMessage());
+        }
+
+        System.out.println("\n--- Submit records for priority review ---");
+
+        for (int[] row : data)
+        {
+            priority.submitForPriorityReview(row[0]);
+            System.out.println("Submitted ID " + row[0] + " (rating " + row[1]
+                    + "). Next to review: ID "
+                    + priority.peekNext().getDocumentationId());
+        }
+
+        System.out.println("\nRecords waiting: " + priority.size());
+        System.out.println("Next record (not removed): ID "
+                + priority.peekNext().getDocumentationId());
+        System.out.println("Records waiting: " + priority.size());
+
+        System.out.println("\n--- Pending records in priority order ---");
+        priority.displayPending();
+        System.out.println("Queue unchanged, records waiting: "
+                + priority.size());
+
+        System.out.println("\n--- Equal ratings use submission order ---");
+        System.out.println("IDs 1206 and 1204 both have rating 3. "
+                + "1206 was submitted first, so it comes before 1204.");
+        System.out.println("IDs 1203 and 1202 both have rating 5. "
+                + "1203 was submitted first, so it comes before 1202.");
+
+        System.out.println("\n--- Priority change ---");
+        System.out.println("ID 1205 has rating 9. Update its rating to 2.");
+        priority.updateRating(1205, 2);
+        System.out.println("Next record: ID "
+                + priority.peekNext().getDocumentationId());
+        System.out.println("Queue consistent with the collection: "
+                + priority.isConsistent());
+
+        System.out.println("\n--- Synchronization with other structures ---");
+
+        try
+        {
+            collection.remove(1205);
+        }
+        catch (IllegalStateException e)
+        {
+            System.out.println("Remove pending ID 1205: " + e.getMessage());
+        }
+
+        DocumentationReviewService fifo =
+                new DocumentationReviewService(collection);
+
+        try
+        {
+            fifo.submitForReview(1205);
+        }
+        catch (IllegalStateException e)
+        {
+            System.out.println("Submit ID 1205 to the FIFO queue: "
+                    + e.getMessage());
+        }
+
+        System.out.println("\n--- Process in priority order ---");
+        Documentation first = priority.processNext();
+        System.out.println("1. ID " + first.getDocumentationId() + " (rating "
+                + first.getRating() + ") is now " + first.getReviewStatus());
+
+        int number = 2;
+
+        while (!priority.isEmpty())
+        {
+            Documentation next = priority.processNext();
+            System.out.println(number + ". ID " + next.getDocumentationId()
+                    + " (rating " + next.getRating() + ") is now "
+                    + next.getReviewStatus());
+            number++;
+        }
+
+        System.out.println("\nRecords waiting: " + priority.size());
+        priority.displayPending();
+        System.out.println("Records still in the collection: "
+                + collection.size());
+        System.out.println("Queue consistent with the collection: "
+                + priority.isConsistent());
     }
 
     private static void removeAndShow(DocumentationCollection tree,
