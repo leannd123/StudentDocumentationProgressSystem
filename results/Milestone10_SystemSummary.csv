@@ -1,0 +1,6 @@
+records,validate_median_ms,rebuild_index_tree_median_ms,rebuild_all_and_validate_median_ms,workflows_median_ms,validate_range_ms,rebuild_index_tree_range_ms,rebuild_all_and_validate_range_ms,workflows_range_ms
+1000,3.7784,0.3472,3.7875,10.8112,1.7436,0.7971,1.6051,3.9254
+2500,5.9240,0.5816,7.1723,6.5888,3.8304,8.0619,4.9047,2.0841
+5000,25.6966,3.5443,27.9394,9.6276,24.7191,20.2243,51.5195,9.0603
+10000,16.7166,3.5935,22.3111,11.2734,6.1233,2.2594,9.5840,5.0335
+20000,47.4686,9.3049,51.3727,11.7449,14.5311,5.1143,29.2653,4.8515
