@@ -308,7 +308,7 @@ V is the number of vertices and E is the number of edges. "Expected" refers to h
 | Add vertex | Θ(1) expected | |
 | Add edge | Θ(1) expected | |
 | Check edge | Θ(1) expected | |
-| Retrieve neighbors | Θ(d) | d is the out-degree; a copy is returned |
+| Retrieve neighbors | Θ(1 + d) | d is the out-degree; a copy is returned |
 | Remove vertex | Θ(V) expected | Every list is checked for edges that end at the vertex |
 | BFS or DFS | Θ(V + E) | Over the reachable part of the graph |
 | Reachability or shortest chain | O(V + E) | One BFS |
