@@ -10,7 +10,7 @@ Educators have to keep track of a lot of student documentation over time. This c
 This project is intended for teachers and other educators who document and assess student learning and development.
 
 ## Current Development Status
-**Milestone 9: Graph Representation and Traversal**
+**Milestone 10: Final Integration, Validation and Performance Evidence**
 
 - Milestone 1 was completed with a grade of 30/30 and no required revisions.
 - Milestone 2 added requirements, a sequential search algorithm for finding students by ID, eight JUnit 5 tests, a complexity analysis, and a performance measurement plan.
@@ -21,7 +21,8 @@ This project is intended for teachers and other educators who document and asses
 - Milestone 7 adds a custom binary search tree ordered by documentation ID, so records can be listed in ID order, and the lowest ID, highest ID and an ID range can be found, without sorting the array. It also adds four traversals, integration with the collection, fourteen new automated tests, a tree-shape experiment, and analysis of the results.
 - Milestone 8 adds a custom binary min-heap and a priority review queue that supplements the first-in, first-out review queue. Records with the lowest rating are reviewed first, then by submission order, then by documentation ID. It also adds a service that keeps the priority queue in step with the collection, fourteen new automated tests, an experiment that compares the heap with an unsorted list, and analysis of the results.
 - Milestone 9 adds a directed graph (an adjacency list) that records which documentation record follows up on which earlier record, with breadth-first and depth-first traversal, reachability and shortest follow-up chains, a service that applies the follow-up rules and keeps the graph in step with the collection, sixteen new automated tests, an experiment that measures traversal on sparse and denser graphs, and analysis of the results.
-- All 116 automated tests pass.
+- Milestone 10 adds no new data structure. It adds a coordinator (`DocumentationSystem`) that applies each change to every structure that must agree, a validator that checks the whole system and reports defects with stable issue codes, a rebuild operation that repairs the derived structures, an integrated demonstration, eighteen new automated tests (integrated workflows, a long sequence, controlled defects with repair, and failure and recovery), a before-and-after comparison of finding a record by ID (linear scan against the existing hash index), a supplemental system experiment, and a report with complexity reconciliation, tradeoffs and review triggers.
+- All 134 automated tests pass.
 
 ## Development Environment
 - Java 21
@@ -32,8 +33,8 @@ This project is intended for teachers and other educators who document and asses
 ## Project Structure
 - `src/`: Java source code for the application and the performance experiment.
 - `test/`: Automated JUnit 5 tests.
-- `docs/`: Requirements, algorithm documentation, testing documentation, complexity analysis, performance results, class diagram, design rationale, and Milestone 3, 4, 5, 6, 7, 8 and 9 documentation.
-- `results/`: Raw and summary results of the Milestone 5, Milestone 6, Milestone 7, Milestone 8 and Milestone 9 experiments (CSV files).
+- `docs/`: Requirements, algorithm documentation, testing documentation, complexity analysis, performance results, class diagram, design rationale, and Milestone 3, 4, 5, 6, 7, 8, 9 and 10 documentation.
+- `results/`: Raw and summary results of the Milestone 5, Milestone 6, Milestone 7, Milestone 8, Milestone 9 and Milestone 10 experiments (CSV files).
 - `README.md`: Project overview and development progress.
 
 ## Current Java Classes
@@ -84,11 +85,24 @@ This project is intended for teachers and other educators who document and asses
 - `FollowUpService.java`: Applies the follow-up rules (same student, date not earlier, no loops), answers follow-up questions about documentation IDs, removes records from the collection and the graph together, and checks that the graph agrees with the collection.
 - `GraphPerformanceExperiment.java`: Runs the BFS and DFS experiment on sparse and denser graphs and writes the results to a CSV file.
 
+### System Integration and Validation (Milestone 10)
+- `DocumentationSystem.java`: Coordinator. Adds, removes and finds records, submits records to either review queue, changes ratings, processes reviews, adds and removes follow-ups, validates, rebuilds the derived structures and prints a summary report. A failed operation leaves every structure unchanged.
+- `DocumentationSystemValidator.java`: Checks the representation, domain and cross-structure invariants of every structure and returns a `ValidationReport`. Each defect has a stable issue code (for example `STALE_PRIORITY_ENTRY`).
+- `ValidationReport.java` and `ValidationIssue.java`: The result of a validation and one issue in it.
+- `IntegratedSystemDemo.java`: Console demonstration of the workflows, a controlled defect, its detection and its repair.
+- `SystemPerformanceExperiment.java`: Supplemental experiment for validation, rebuilding and 1,000 integrated workflows at five sizes.
+- `OptimizationComparisonExperiment.java`: Before-and-after comparison of finding a record by ID with a linear scan of the array and with the hash index, at five sizes.
+- Small additions to `DocumentationCollection` (rebuild of the index and tree), `DocumentationQueue` and `DocumentationReviewService` (read-only snapshot), and `PriorityReviewService` (entries, heap check, rebuild).
+
 ### Algorithm and Application
 - `StudentSearch.java`: Searches an array of students by ID using the sequential search algorithm from Milestone 2.
 - `StudentDocumentationApp.java`: Console application that demonstrates the classes, the collection operations, the review workflow, searching and sorting, and hash-based retrieval by documentation ID, tree-based ordered retrieval, priority review, and the follow-up graph working together.
 
 ### Tests
+- `DocumentationSystemTest.java`: Six tests for integrated workflows and a long sequence with a hand-calculated final state.
+- `DocumentationSystemValidatorTest.java`: Six tests that create a defect on purpose, check that the validator reports it, and check the repair.
+- `SystemFailureRecoveryTest.java`: Six tests for rejected operations that must leave the system unchanged, and for a rebuild that repairs several defects at once.
+- `SystemTestSupport.java`: Helper that builds the sample system for the three classes above (it contains no tests).
 - `StudentSearchTest.java`: Eight tests for sequential search of students.
 - `DomainModelTest.java`: Seventeen tests for Student, ContentArea, Documentation, and basic collection behavior.
 - `DocumentationCollectionTest.java`: Nine tests for collection operations.
@@ -369,7 +383,7 @@ The `submitForReview(id)` method also looks up the record by ID. Since Milestone
 See the Milestone 3 Complexity Analysis, the Milestone 4 Report, the Milestone 5 Search and Sorting documents, and the Milestone 6 Performance Analysis for additional explanations.
 
 ## Testing
-The application has 116 automated JUnit 5 tests. All 116 tests passed in BlueJ with zero errors and zero failures.
+The application has 134 automated JUnit 5 tests. All 134 tests passed in BlueJ with zero errors and zero failures.
 
 | Test Class | Number of Tests | Result |
 |---|---|---|
@@ -390,7 +404,10 @@ The application has 116 automated JUnit 5 tests. All 116 tests passed in BlueJ w
 | AdjacencyListGraphTest | 4 | Passed |
 | GraphAlgorithmsTest | 7 | Passed |
 | FollowUpServiceTest | 5 | Passed |
-| **Total** | **116** | **All Passed** |
+| DocumentationSystemTest | 6 | Passed |
+| DocumentationSystemValidatorTest | 6 | Passed |
+| SystemFailureRecoveryTest | 6 | Passed |
+| **Total** | **134** | **All Passed** |
 
 The tests cover:
 
@@ -607,10 +624,10 @@ The BlueJ terminal will display the application demonstration, including:
 - Searching for a student by ID.
 
 ### Run the Tests
-1. Make sure the seventeen JUnit 5 test classes from the `test` folder are included in the BlueJ project.
+1. Make sure the twenty JUnit 5 test classes from the `test` folder (and the helper `SystemTestSupport.java`) are included in the BlueJ project.
 2. Compile the project.
 3. Right-click each test class and select Test All, or use the Run Tests option to run all test classes.
-4. Verify that all 116 tests pass with zero errors and zero failures.
+4. Verify that all 134 tests pass with zero errors and zero failures.
 
 ### Run the Performance Experiment
 1. Compile the project.
@@ -636,6 +653,72 @@ The BlueJ terminal will display the application demonstration, including:
 1. Compile the project.
 2. Right-click `DocumentationLookupExperiment` and select `void main(String[] args)`.
 3. The terminal shows the comparison table. The program writes `Milestone6_RetrievalResults.csv` and `Milestone6_TableStats.csv` to the BlueJ project folder. The copies in the `results/` folder are the files from the run reported here.
+
+## Milestone 10 Experiments
+
+### Before-and-after comparison: find by ID
+`OptimizationComparisonExperiment` compares finding a record by ID with a linear scan of the array (the approach used before the index) and with the hash index added in Milestone 6. It does not claim that the index is new in Milestone 10; it measures the existing optimization again on the final system.
+
+- Five sizes (1,000, 2,500, 5,000, 10,000, 20,000 records) with shuffled IDs, built once per size and outside the timed region.
+- The same 1,000 queries for both versions (900 IDs that exist, 100 that do not). The program checks that both versions give the same answer for every query before timing.
+- Two warm-up trials are discarded; seven trials are recorded. Medians and ranges are reported.
+
+Median time for 1,000 lookups (7 trials):
+
+| Records | Linear scan | Hash index | Speedup |
+|---:|---:|---:|---:|
+| 1,000 | 0.4784 ms | 0.2063 ms | 2.3x |
+| 2,500 | 1.3578 ms | 0.1540 ms | 8.8x |
+| 5,000 | 2.3048 ms | 0.3329 ms | 6.9x |
+| 10,000 | 3.5462 ms | 0.2352 ms | 15.1x |
+| 20,000 | 21.5449 ms | 0.2213 ms | 97.4x |
+
+The linear scan grew with the number of records and the hash index stayed nearly flat. The growth of the linear scan is not smooth (it rose about 6 times from 10,000 to 20,000 records), the ranges are wide at small sizes, and one computer was used, so the speedup should be quoted with its range and not as an exact rate.
+
+### Supplemental system experiment
+`SystemPerformanceExperiment` measures full-system validation, rebuilding the index and tree, rebuilding everything and validating, and 1,000 integrated workflows (add a record, link it, submit it for priority review, change its rating, process the next review) at the same five sizes, with 2 warm-up and 7 recorded trials.
+
+Median of 7 trials (ms):
+
+| Records | Validate | Rebuild index and tree | Rebuild all and validate | 1,000 workflows |
+|---:|---:|---:|---:|---:|
+| 1,000 | 3.78 | 0.35 | 3.79 | 10.81 |
+| 2,500 | 5.92 | 0.58 | 7.17 | 6.59 |
+| 5,000 | 25.70 | 3.54 | 27.94 | 9.63 |
+| 10,000 | 16.72 | 3.59 | 22.31 | 11.27 |
+| 20,000 | 47.47 | 9.30 | 51.37 | 11.74 |
+
+Validation and rebuilding grew with the number of records overall, but not steadily (5,000 records was slower than 10,000 for validation, with a wide range). The workflow time did not rise visibly. The follow-up graph used short chains, which is the favorable case for the validator's loop check. See the Milestone 10 Report for the interpretation and limits.
+
+### Run the Integrated Demonstration
+1. Compile the project.
+2. Right-click `IntegratedSystemDemo` and select `void main(String[] args)`.
+3. The terminal shows the workflows, one controlled defect, the validator's report and the repair. The output from the run reported here is in `docs/Milestone10_ApplicationOutput.txt`.
+
+### Run the Milestone 10 Experiments
+1. Compile the project.
+2. Right-click `OptimizationComparisonExperiment` (or `SystemPerformanceExperiment`) and select `void main(String[] args)`.
+3. Each program prints its results and writes two CSV files to the BlueJ project folder (`Milestone10_OptimizationResults.csv` and `Milestone10_OptimizationSummary.csv`, or `Milestone10_SystemResults.csv` and `Milestone10_SystemSummary.csv`). The copies in the `results/` folder are the files from the run reported here. Run the programs one at a time so the console output of each can be saved separately.
+
+## Milestone 10 Documentation
+- [Milestone 10 Report](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/docs/Milestone10Report.docx)
+- [Architecture Diagram](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/docs/Milestone10_ArchitectureDiagram.png)
+- [Optimization Comparison Chart](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/docs/Milestone10_OptimizationChart.png)
+- [Optimization Comparison Results (raw)](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/results/Milestone10_OptimizationResults.csv)
+- [Optimization Comparison Summary](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/results/Milestone10_OptimizationSummary.csv)
+- [System Experiment Results (raw)](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/results/Milestone10_SystemResults.csv)
+- [System Experiment Summary](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/results/Milestone10_SystemSummary.csv)
+- [Optimization Output](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/docs/Milestone10_OptimizationOutput.txt)
+- [System Experiment Output](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/docs/Milestone10_PerformanceOutput.txt)
+- [Application Output](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/docs/Milestone10_ApplicationOutput.txt)
+- [All Test Results](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/docs/Milestone10_AllTestResults.png)
+
+### Milestone 10 Limitations
+- Changes made directly on an inner structure, not through `DocumentationSystem`, can leave structures out of step. The validator detects this.
+- The first-in, first-out order and the follow-up links are not rebuilt; defects there are reported and fixed through the service.
+- The ID tree is not balanced, so IDs added in increasing order build a chain.
+- `StudentDocumentationApp` does not call `DocumentationSystem`; the coordinator is used by the demonstration, the experiments and the tests.
+- Timings come from one computer and seven trials per size, with wide ranges at some sizes. The worst case for the validator (long follow-up chains) was not measured.
 
 ## Milestone 9 Documentation
 - [Milestone 9 Report](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/docs/Milestone9Report.docx)
@@ -785,6 +868,8 @@ Future development may include:
 ## AI Use Disclosure
 
 **Milestone 9:** I used ChatGPT to review my proposed graph designs, compare their suitability for my project, review my Java implementation, identify potential issues, check my complexity and performance analyses, and verify alignment with the assignment requirements. I developed the graph design, implementation, automated tests, and documentation. I compiled the project in BlueJ, ran all 116 automated tests, and conducted the graph performance experiment. All reported measurements and execution evidence came from my own runs.
+
+**Milestone 10:** 
 
 ## Author
 LeAnn Johnson
