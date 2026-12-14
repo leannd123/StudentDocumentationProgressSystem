@@ -3,6 +3,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Deque;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -74,10 +75,12 @@ public final class GraphAlgorithms
     }
 
     /**
-     * Depth-first search using a private recursive helper. The first
-     * neighbor in the graph's order is explored first. Recursion depth
-     * can reach V on a long chain. Each active call also holds a snapshot
-     * of its vertex's neighbors, so auxiliary space is O(V + E).
+     * Depth-first search using an explicit stack (ArrayDeque) that holds
+     * one neighbor iterator per active vertex. The first neighbor in the
+     * graph's order is explored first, so the order is the same as a
+     * recursive search, but a long path cannot cause a
+     * StackOverflowError. Each active vertex holds a snapshot of its
+     * neighbors, so auxiliary space is O(V + E). Time is Theta(V + E).
      *
      * @param <V> the vertex type
      * @param graph the graph to search
@@ -94,36 +97,45 @@ public final class GraphAlgorithms
         Set<V> visited = new HashSet<>();
         Map<V, V> predecessor = new LinkedHashMap<>();
         Map<V, Integer> depth = new LinkedHashMap<>();
-        int[] edgesExamined = new int[1];
+        Deque<V> path = new ArrayDeque<>();
+        Deque<Iterator<V>> pending = new ArrayDeque<>();
+        int edgesExamined = 0;
 
+        visited.add(start);
         depth.put(start, 0);
-        visit(graph, start, order, visited, predecessor, depth,
-            edgesExamined);
+        order.add(start);
+        path.push(start);
+        pending.push(graph.neighborsOf(start).iterator());
 
-        return new TraversalResult<>(
-            start, order, predecessor, depth, edgesExamined[0]);
-    }
-
-    private static <V> void visit(
-            Graph<V> graph, V current, List<V> order, Set<V> visited,
-            Map<V, V> predecessor, Map<V, Integer> depth,
-            int[] edgesExamined)
-    {
-        visited.add(current);
-        order.add(current);
-
-        for (V neighbor : graph.neighborsOf(current))
+        while (!pending.isEmpty())
         {
-            edgesExamined[0]++;
+            Iterator<V> neighbors = pending.peek();
 
-            if (!visited.contains(neighbor))
+            if (!neighbors.hasNext())
+            {
+                // Every neighbor of the top vertex has been handled:
+                // backtrack.
+                pending.pop();
+                path.pop();
+                continue;
+            }
+
+            V current = path.peek();
+            V neighbor = neighbors.next();
+            edgesExamined++;
+
+            if (visited.add(neighbor))
             {
                 predecessor.put(neighbor, current);
                 depth.put(neighbor, depth.get(current) + 1);
-                visit(graph, neighbor, order, visited, predecessor,
-                    depth, edgesExamined);
+                order.add(neighbor);
+                path.push(neighbor);
+                pending.push(graph.neighborsOf(neighbor).iterator());
             }
         }
+
+        return new TraversalResult<>(
+            start, order, predecessor, depth, edgesExamined);
     }
 
     /**
