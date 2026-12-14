@@ -1,0 +1,232 @@
+  After merge sort: 4 comparisons, 16 copies
+    ID 1001 | Rating 10 | Emma | Mathematics | PENDING
+    ID 1002 | Rating 8 | Emma | Social Emotional | PENDING
+    ID 1003 | Rating 9 | Noah | Mathematics | PENDING
+    ID 1004 | Rating 10 | Noah | Social Emotional | PENDING
+  Both algorithms give the same order: true
+  Stored collection order unchanged: true
+
+=== Milestone 6: Key-Based Retrieval ===
+The collection keeps a hash index (separate chaining) from documentation ID to the stored record.
+It holds the same objects as the array, not copies, and the collection updates it on add and remove.
+
+--- Lookup by ID through the index ---
+ID 1003: found after 1 equals check(s) | ID 1003 | Rating 9 | Noah | Mathematics | PENDING
+ID 9999: not found after 1 equals check(s)
+
+--- Duplicate ID is rejected ---
+Rejected: Duplicate documentation ID
+Size before: 4, after: 4
+Original record 1001 kept: true
+
+--- Rating update is seen through the index ---
+Rating of 1003 via index: 6
+Rating of 1003 via array: 6
+
+--- Index structure ---
+Records: 4, capacity: 11, load factor: 0.36, resizes: 0
+Used buckets: 4, collisions: 0, longest chain: 1
+
+=== Milestone 7: Documentation ID Tree ===
+The collection keeps a binary search tree ordered by documentation ID. It holds the same objects as the array and is updated on add and remove.
+
+--- Insertion in this order: [1040, 1020, 1070, 1010, 1030, 1050, 1090, 1060] ---
+Records: 8, tree height: 3
+Array order is unchanged: 1040, 1020, 1070 ...
+
+--- Traversals (IDs) ---
+Preorder:    [1040, 1020, 1010, 1030, 1070, 1050, 1060, 1090]
+Inorder:     [1010, 1020, 1030, 1040, 1050, 1060, 1070, 1090]
+Postorder:   [1010, 1030, 1020, 1060, 1050, 1090, 1070, 1040]
+Level order: [1040, 1020, 1070, 1010, 1030, 1050, 1090, 1060]
+
+--- Lowest, highest and range ---
+Lowest ID: 1010
+Highest ID: 1090
+IDs from 1025 to 1065: [1030, 1040, 1050, 1060]
+
+--- Duplicate ID is rejected ---
+Rejected: Duplicate documentation ID
+Records: 8
+
+--- Removal keeps the tree in step ---
+Removed leaf ID 1010: true -> inorder [1020, 1030, 1040, 1050, 1060, 1070, 1090], height 3
+Removed one child ID 1050: true -> inorder [1020, 1030, 1040, 1060, 1070, 1090], height 2
+Removed two children ID 1070: true -> inorder [1020, 1030, 1040, 1060, 1090], height 2
+Remove ID 1010 again: false
+Tree consistent with the collection: true
+
+=== Milestone 8: Priority Review Queue ===
+Records are reviewed lowest rating first. If the ratings are equal, the record submitted earlier comes first; then the lower documentation ID.
+
+--- Empty queue ---
+Records waiting: 0
+Peek: No records are waiting for priority review
+Process: No records are waiting for priority review
+
+--- Submit records for priority review ---
+Submitted ID 1203 (rating 5). Next to review: ID 1203
+Submitted ID 1201 (rating 8). Next to review: ID 1203
+Submitted ID 1206 (rating 3). Next to review: ID 1206
+Submitted ID 1202 (rating 5). Next to review: ID 1206
+Submitted ID 1205 (rating 9). Next to review: ID 1206
+Submitted ID 1204 (rating 3). Next to review: ID 1206
+Submitted ID 1207 (rating 7). Next to review: ID 1206
+
+Records waiting: 7
+Next record (not removed): ID 1206
+Records waiting: 7
+
+--- Pending records in priority order ---
+1. ID 1206 | rating 3 | submission 3 | Emma
+2. ID 1204 | rating 3 | submission 6 | Emma
+3. ID 1203 | rating 5 | submission 1 | Emma
+4. ID 1202 | rating 5 | submission 4 | Emma
+5. ID 1207 | rating 7 | submission 7 | Emma
+6. ID 1201 | rating 8 | submission 2 | Emma
+7. ID 1205 | rating 9 | submission 5 | Emma
+Queue unchanged, records waiting: 7
+
+--- Equal ratings use submission order ---
+IDs 1206 and 1204 both have rating 3. 1206 was submitted first, so it comes before 1204.
+IDs 1203 and 1202 both have rating 5. 1203 was submitted first, so it comes before 1202.
+
+--- Priority change ---
+ID 1205 has rating 9. Update its rating to 2.
+Next record: ID 1205
+Queue consistent with the collection: true
+
+--- Synchronization with other structures ---
+Remove pending ID 1205: Cannot remove a record that is waiting for review
+Submit ID 1205 to the FIFO queue: Record is already waiting for review
+
+--- Process in priority order ---
+1. ID 1205 (rating 2) is now REVIEWED
+2. ID 1206 (rating 3) is now REVIEWED
+3. ID 1204 (rating 3) is now REVIEWED
+4. ID 1203 (rating 5) is now REVIEWED
+5. ID 1202 (rating 5) is now REVIEWED
+6. ID 1207 (rating 7) is now REVIEWED
+7. ID 1201 (rating 8) is now REVIEWED
+
+Records waiting: 0
+No records are waiting for priority review.
+Records still in the collection: 7
+Queue consistent with the collection: true
+
+--- Try it yourself (press Enter at each question to skip it) ---
+Documentation ID to search for: 
+Sort criterion (1 = rating then ID, 2 = ID): 
+
+Review Queue after searching and sorting (unchanged, oldest first):
+1. Documentation ID: 1001, Student: Emma, Content Area: Mathematics
+2. Documentation ID: 1002, Student: Emma, Content Area: Social Emotional
+3. Documentation ID: 1003, Student: Noah, Content Area: Mathematics
+4. Documentation ID: 1004, Student: Noah, Content Area: Social Emotional
+Pending records: 4
+
+Next Record to Review (not removed):
+Documentation ID: 1001, Student: Emma, Content Area: Mathematics
+Pending records: 4
+
+Process First Record:
+Reviewed: Documentation ID: 1001, Student: Emma, Content Area: Mathematics
+Status: REVIEWED
+Pending records: 3
+
+Process Remaining Records:
+Reviewed: Documentation ID: 1002, Student: Emma, Content Area: Social Emotional (REVIEWED)
+Reviewed: Documentation ID: 1003, Student: Noah, Content Area: Mathematics (REVIEWED)
+Reviewed: Documentation ID: 1004, Student: Noah, Content Area: Social Emotional (REVIEWED)
+
+Original Collection After Review:
+Records still stored: 4
+1001 - REVIEWED
+1002 - REVIEWED
+1003 - REVIEWED
+1004 - REVIEWED
+
+Process Empty Queue:
+Cannot process: The review queue is empty.
+
+Remove Documentation Record:
+Documentation ID: 1001, Student: Emma, Content Area: Mathematics
+Documentation ID: 1003, Student: Noah, Content Area: Mathematics
+Documentation ID: 1004, Student: Noah, Content Area: Social Emotional
+Remaining records: 3
+
+After removal, the hash index agrees:
+Lookup of ID 1002: not found after 0 equals check(s)
+Lookup of ID 1003: found after 1 equals check(s) | ID 1003 | Rating 6 | Noah | Mathematics | REVIEWED
+Indexed records: 3 (collection size 3)
+Remove ID 1002 again: false
+ID tree after removal: 3 records, height 2, consistent with the collection: true
+
+Student Search:
+Found: Noah, Age 5, Oak School, Class A
+structure,size,trial,insert_ns,peek_total_ns,peek_repeats,remove_all_ns,total_ns,checksum,same_order
+heap,100,1,67000,50600,1000,78000,195600,22050,true
+unsorted_list,100,1,8100,611700,1000,60700,680500,22050,true
+heap,100,2,15700,61200,1000,51700,128600,16050,true
+unsorted_list,100,2,7400,593600,1000,59300,660300,16050,true
+heap,100,3,14200,55300,1000,58400,127900,37050,true
+unsorted_list,100,3,7100,689100,1000,60400,756600,37050,true
+heap,500,1,72200,44200,1000,236300,352700,156250,true
+unsorted_list,500,1,28700,3193000,1000,995700,4217400,156250,true
+heap,500,2,80100,50600,1000,215800,346500,138250,true
+unsorted_list,500,2,27600,3084000,1000,883800,3995400,138250,true
+heap,500,3,52800,35200,1000,200000,288000,155250,true
+unsorted_list,500,3,37900,3108800,1000,898900,4045600,155250,true
+heap,1000,1,115100,34300,1000,474500,623900,513500,true
+unsorted_list,1000,1,50200,6470200,1000,3366600,9887000,513500,true
+heap,1000,2,98200,34300,1000,360000,492500,501500,true
+unsorted_list,1000,2,53700,6190700,1000,3507000,9751400,501500,true
+heap,1000,3,97800,34400,1000,318500,450700,504500,true
+unsorted_list,1000,3,50300,6110300,1000,3395000,9555600,504500,true
+heap,2000,1,209100,35000,1000,746300,990400,2006000,true
+unsorted_list,2000,1,101000,14296900,1000,12999100,27397000,2006000,true
+heap,2000,2,172100,39700,1000,663000,874800,2004000,true
+unsorted_list,2000,2,100500,13163800,1000,13023200,26287500,2004000,true
+heap,2000,3,148000,34300,1000,737600,919900,2005000,true
+unsorted_list,2000,3,103500,12816800,1000,12735400,25655700,2005000,true
+heap,5000,1,357600,39900,1000,1759000,2156500,12532500,true
+unsorted_list,5000,1,254900,35471600,1000,89804800,125531300,12532500,true
+heap,5000,2,388600,36200,1000,1935600,2360400,12520500,true
+unsorted_list,5000,2,288500,34969800,1000,119062900,154321200,12520500,true
+heap,5000,3,1145200,58500,1000,3222500,4426200,12506500,true
+unsorted_list,5000,3,744500,64547400,1000,83272900,148564800,12506500,true
+
+Saved to priority_review_results.csv
+structure,size,trial,insert_ns,peek_total_ns,peek_repeats,remove_all_ns,total_ns,checksum,same_order
+heap,100,1,48700,49800,1000,51600,150100,22050,true
+unsorted_list,100,1,6700,720700,1000,60500,787900,22050,true
+heap,100,2,13500,43700,1000,39100,96300,16050,true
+unsorted_list,100,2,6000,734500,1000,59300,799800,16050,true
+heap,100,3,12800,40700,1000,37100,90600,37050,true
+unsorted_list,100,3,6300,678700,1000,58500,743500,37050,true
+heap,500,1,118300,49800,1000,293700,461800,156250,true
+unsorted_list,500,1,25000,3698400,1000,967300,4690700,156250,true
+heap,500,2,76900,63800,1000,223700,364400,138250,true
+unsorted_list,500,2,30100,3444000,1000,953000,4427100,138250,true
+heap,500,3,54500,35400,1000,203500,293400,155250,true
+unsorted_list,500,3,24700,3454900,1000,961300,4440900,155250,true
+heap,1000,1,103500,36000,1000,466600,606100,513500,true
+unsorted_list,1000,1,48100,7138300,1000,3576300,10762700,513500,true
+heap,1000,2,101200,35000,1000,351700,487900,501500,true
+unsorted_list,1000,2,48400,6994300,1000,3582600,10625300,501500,true
+heap,1000,3,97300,34500,1000,326800,458600,504500,true
+unsorted_list,1000,3,48600,7033900,1000,3789500,10872000,504500,true
+heap,2000,1,214700,35600,1000,724900,975200,2006000,true
+unsorted_list,2000,1,91700,15447400,1000,14042000,29581100,2006000,true
+heap,2000,2,161000,35100,1000,664200,860300,2004000,true
+unsorted_list,2000,2,93100,14197200,1000,13970300,28260600,2004000,true
+heap,2000,3,147800,34900,1000,665300,848000,2005000,true
+unsorted_list,2000,3,95100,14557500,1000,14322400,28975000,2005000,true
+heap,5000,1,359500,34500,1000,1801300,2195300,12532500,true
+unsorted_list,5000,1,225900,43638100,1000,103089800,146953800,12532500,true
+heap,5000,2,386600,36000,1000,2044500,2467100,12520500,true
+unsorted_list,5000,2,299700,51238900,1000,110105200,161643800,12520500,true
+heap,5000,3,529100,46300,1000,2196900,2772300,12506500,true
+unsorted_list,5000,3,295900,38155400,1000,112168100,150619400,12506500,true
+
+Saved to priority_review_results.csv
