@@ -9,25 +9,27 @@ import java.util.Scanner;
  * queue (Milestone 4), searching and sorting (Milestone 5), and the hash
  * index by documentation ID (Milestone 6), the binary search tree
  * ordered by documentation ID (Milestone 7), and the priority review
- * queue built on a binary heap (Milestone 8). Sorting works on copies, so it
+ * queue built on a binary heap (Milestone 8), and the follow-up graph
+ * with breadth-first and depth-first search (Milestone 9). Sorting works on copies, so it
  * never changes the stored collection or the review queue. The hash index
  * and the tree are kept in step with the collection by the collection
  * itself.</p>
  *
  * @author LeAnn Johnson
- * @version 8.0
+ * @version 9.0
  */
 public class StudentDocumentationApp
 {
     public static void main(String[] args)
     {
         System.out.println("Project: Student Documentation & Progress System");
-        System.out.println("Current Stage: Milestone 8");
+        System.out.println("Current Stage: Milestone 9");
         System.out.println("Linear Workflow Processing: Documentation Review Queue");
         System.out.println("Searching and Sorting: ID search, rating order");
         System.out.println("Key-Based Retrieval: hash index by documentation ID");
         System.out.println("Tree-Based Retrieval: BST by documentation ID");
         System.out.println("Priority Review: lowest rating first (heap)");
+        System.out.println("Connected Data: follow-up graph (BFS, DFS)");
 
         Student student1 = new Student(101, "Emma", 4, "Oak School", "Class A");
         Student student2 = new Student(102, "Noah", 5, "Oak School", "Class A");
@@ -114,6 +116,7 @@ public class StudentDocumentationApp
         demonstrateKeyBasedRetrieval(collection, student2, math);
         demonstrateIdTree(student2, math);
         demonstratePriorityReview(student1, math);
+        demonstrateFollowUps(student1, math);
 
         runInteractiveSection(collection);
 
@@ -504,6 +507,154 @@ public class StudentDocumentationApp
                 + collection.size());
         System.out.println("Queue consistent with the collection: "
                 + priority.isConsistent());
+    }
+
+    private static void demonstrateFollowUps(Student student,
+            ContentArea contentArea)
+    {
+        System.out.println("\n=== Milestone 9: Follow-Up Graph ===");
+        System.out.println("A vertex is a documentation ID. An edge from A to "
+                + "B means record B is a follow-up to record A. Neighbors "
+                + "are listed in the order the links were added.");
+
+        DocumentationCollection collection = new DocumentationCollection();
+        FollowUpService followUps = new FollowUpService(collection);
+
+        Student otherStudent = new Student(999, "Other Student", 5,
+                "Oak School", "Class B");
+
+        // ID, date. Links added below: 1301 to 1302, 1303; 1302 to 1304;
+        // 1303 to 1304; 1304 to 1305. Records 1306 and 1307 stay unlinked.
+        // 1302 and 1303 share a date, which allows a link between them.
+        String[][] data = {
+            { "1301", "2026-12-01" }, { "1302", "2026-12-02" },
+            { "1303", "2026-12-02" }, { "1304", "2026-12-04" },
+            { "1305", "2026-12-08" }, { "1306", "2026-12-03" }
+        };
+
+        for (String[] row : data)
+        {
+            collection.add(new Documentation(Integer.parseInt(row[0]),
+                    student, contentArea, row[1], "Counting",
+                    "Follow-up demo record " + row[0], 6, null));
+        }
+
+        collection.add(new Documentation(1307, otherStudent, contentArea,
+                "2026-12-05", "Counting", "Different student", 6, null));
+
+        System.out.println("\n--- Empty graph ---");
+        followUps.displayGraph();
+
+        System.out.println("\n--- Add records and follow-up links ---");
+        followUps.addFollowUp(1301, 1302);
+        followUps.addFollowUp(1301, 1303);
+        followUps.addFollowUp(1302, 1304);
+        followUps.addFollowUp(1303, 1304);
+        followUps.addFollowUp(1304, 1305);
+        followUps.addRecord(1306);
+        followUps.addRecord(1307);
+        followUps.displayGraph();
+
+        System.out.println("\n--- Neighbors of ID 1301 ---");
+        System.out.println(idList(followUps.followUpsOf(1301)));
+
+        System.out.println("\n--- Traversal from ID 1301 ---");
+        System.out.println("Breadth-first: " + followUps.breadthFirstIds(1301));
+        System.out.println("Depth-first:   " + followUps.depthFirstIds(1301));
+
+        System.out.println("\n--- Reachability and path ---");
+        System.out.println("1301 can reach 1305: "
+                + followUps.hasFollowUpChain(1301, 1305));
+        System.out.println("Shortest chain 1301 to 1305: "
+                + idList(followUps.shortestChain(1301, 1305)));
+        System.out.println("All follow-ups of 1302: "
+                + idList(followUps.allFollowUpsOf(1302)));
+        System.out.println("1301 can reach 1306: "
+                + followUps.hasFollowUpChain(1301, 1306));
+        System.out.println("Shortest chain 1301 to 1306: "
+                + idList(followUps.shortestChain(1301, 1306))
+                + " (no chain)");
+        System.out.println("1305 can reach 1301: "
+                + followUps.hasFollowUpChain(1305, 1301));
+        System.out.println("Chain from 1304 to 1304: "
+                + idList(followUps.shortestChain(1304, 1304)));
+        System.out.println("Traversal from isolated ID 1306: "
+                + followUps.breadthFirstIds(1306));
+
+        System.out.println("\n--- Rejected follow-ups ---");
+        System.out.println("1302 and 1303 have the same date, so a link "
+                + "between them is allowed.");
+        tryFollowUp(followUps, 1302, 1303, "same date");
+        tryFollowUp(followUps, 1303, 1302, "closes a loop");
+        tryFollowUp(followUps, 1305, 1301, "1301 is dated earlier than 1305");
+        tryFollowUp(followUps, 1301, 1307, "different student");
+        tryFollowUp(followUps, 1301, 1301, "a record following itself");
+        tryFollowUp(followUps, 1301, 9999, "missing record");
+
+        System.out.println("\n--- Missing start vertex ---");
+
+        try
+        {
+            followUps.breadthFirstIds(9999);
+        }
+        catch (IllegalArgumentException e)
+        {
+            System.out.println("Traversal from 9999: " + e.getMessage());
+        }
+
+        System.out.println("\n--- Synchronization with the collection ---");
+        System.out.println("Graph consistent with the collection: "
+                + followUps.isConsistent());
+
+        PriorityReviewService review = new PriorityReviewService(collection);
+        review.submitForPriorityReview(1304);
+
+        try
+        {
+            followUps.removeRecord(1304);
+        }
+        catch (IllegalStateException e)
+        {
+            System.out.println("Remove pending ID 1304: " + e.getMessage());
+        }
+
+        System.out.println("ID 1304 is still in the graph: "
+                + followUps.containsRecord(1304));
+
+        System.out.println("Remove ID 1303 through the follow-up service: "
+                + followUps.removeRecord(1303));
+        System.out.println("In collection: "
+                + (collection.findById(1303) != null)
+                + ", in graph: " + followUps.containsRecord(1303)
+                + ", links: " + followUps.followUpCount());
+        System.out.println("Graph consistent with the collection: "
+                + followUps.isConsistent());
+
+        collection.remove(1306);
+        System.out.println("\nID 1306 removed directly from the collection. "
+                + "Graph consistent: " + followUps.isConsistent());
+        followUps.removeRecord(1306);
+        System.out.println("After removing it through the service. "
+                + "Graph consistent: " + followUps.isConsistent());
+
+        System.out.println("\n--- Graph summary ---");
+        followUps.displayGraph();
+    }
+
+    private static void tryFollowUp(FollowUpService followUps, int original,
+            int followUp, String reason)
+    {
+        try
+        {
+            followUps.addFollowUp(original, followUp);
+            System.out.println("Follow-up " + original + " to " + followUp
+                    + " was accepted.");
+        }
+        catch (IllegalArgumentException e)
+        {
+            System.out.println("Rejected " + original + " to " + followUp
+                    + " (" + reason + "): " + e.getMessage());
+        }
     }
 
     private static void removeAndShow(DocumentationCollection tree,
