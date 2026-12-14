@@ -10,7 +10,7 @@ Educators have to keep track of a lot of student documentation over time. This c
 This project is intended for teachers and other educators who document and assess student learning and development.
 
 ## Current Development Status
-**Milestone 8: Heaps and Priority Queues**
+**Milestone 9: Graph Representation and Traversal**
 
 - Milestone 1 was completed with a grade of 30/30 and no required revisions.
 - Milestone 2 added requirements, a sequential search algorithm for finding students by ID, eight JUnit 5 tests, a complexity analysis, and a performance measurement plan.
@@ -20,7 +20,8 @@ This project is intended for teachers and other educators who document and asses
 - Milestone 6 adds a hash index (a custom separate-chaining hash table) that retrieves documentation records by ID, a retrieval experiment that compares sequential search with the hash index, fourteen new automated tests, and analysis of the results.
 - Milestone 7 adds a custom binary search tree ordered by documentation ID, so records can be listed in ID order, and the lowest ID, highest ID and an ID range can be found, without sorting the array. It also adds four traversals, integration with the collection, fourteen new automated tests, a tree-shape experiment, and analysis of the results.
 - Milestone 8 adds a custom binary min-heap and a priority review queue that supplements the first-in, first-out review queue. Records with the lowest rating are reviewed first, then by submission order, then by documentation ID. It also adds a service that keeps the priority queue in step with the collection, fourteen new automated tests, an experiment that compares the heap with an unsorted list, and analysis of the results.
-- All 100 automated tests pass.
+- Milestone 9 adds a directed graph (an adjacency list) that records which documentation record follows up on which earlier record, with breadth-first and depth-first traversal, reachability and shortest follow-up chains, a service that applies the follow-up rules and keeps the graph in step with the collection, sixteen new automated tests, an experiment that measures traversal on sparse and denser graphs, and analysis of the results.
+- All 116 automated tests pass.
 
 ## Development Environment
 - Java 21
@@ -31,8 +32,8 @@ This project is intended for teachers and other educators who document and asses
 ## Project Structure
 - `src/`: Java source code for the application and the performance experiment.
 - `test/`: Automated JUnit 5 tests.
-- `docs/`: Requirements, algorithm documentation, testing documentation, complexity analysis, performance results, class diagram, design rationale, and Milestone 3, 4, 5, 6, 7 and 8 documentation.
-- `results/`: Raw and summary results of the Milestone 5, Milestone 6, Milestone 7 and Milestone 8 experiments (CSV files).
+- `docs/`: Requirements, algorithm documentation, testing documentation, complexity analysis, performance results, class diagram, design rationale, and Milestone 3, 4, 5, 6, 7, 8 and 9 documentation.
+- `results/`: Raw and summary results of the Milestone 5, Milestone 6, Milestone 7, Milestone 8 and Milestone 9 experiments (CSV files).
 - `README.md`: Project overview and development progress.
 
 ## Current Java Classes
@@ -75,9 +76,17 @@ This project is intended for teachers and other educators who document and asses
 - `PriorityReviewService.java`: Connects the collection to the heap. Submits records for priority review, inspects and processes the highest-priority record, changes the rating of a queued record, lists the waiting records in priority order, and checks that the queue agrees with the collection.
 - `PriorityReviewExperiment.java`: Runs the heap versus unsorted-list experiment and writes the results to a CSV file.
 
+### Follow-Up Graph (Milestone 9)
+- `Graph.java`: Interface for a directed, unweighted graph: add and remove vertices and edges, check vertices and edges, neighbors, vertex and edge counts, empty check, clear, and a validity check. Null vertices, self-loops and edges with a missing endpoint are rejected.
+- `AdjacencyListGraph.java`: Adjacency-list implementation (`LinkedHashMap` of vertex to `LinkedHashSet` of neighbors). Neighbors are returned in insertion order. A duplicate edge or vertex is not added a second time.
+- `TraversalResult.java`: Immutable result of a traversal: the visiting order, predecessors, levels, the number of vertices processed and edges examined, reachability, and path reconstruction.
+- `GraphAlgorithms.java`: Breadth-first search (queue), depth-first search (explicit stack), reachability, shortest path by edge count, and all vertices reachable from a start vertex.
+- `FollowUpService.java`: Applies the follow-up rules (same student, date not earlier, no loops), answers follow-up questions about documentation IDs, removes records from the collection and the graph together, and checks that the graph agrees with the collection.
+- `GraphPerformanceExperiment.java`: Runs the BFS and DFS experiment on sparse and denser graphs and writes the results to a CSV file.
+
 ### Algorithm and Application
 - `StudentSearch.java`: Searches an array of students by ID using the sequential search algorithm from Milestone 2.
-- `StudentDocumentationApp.java`: Console application that demonstrates the classes, the collection operations, the review workflow, searching and sorting, and hash-based retrieval by documentation ID, tree-based ordered retrieval, and priority review working together.
+- `StudentDocumentationApp.java`: Console application that demonstrates the classes, the collection operations, the review workflow, searching and sorting, and hash-based retrieval by documentation ID, tree-based ordered retrieval, priority review, and the follow-up graph working together.
 
 ### Tests
 - `StudentSearchTest.java`: Eight tests for sequential search of students.
@@ -94,6 +103,9 @@ This project is intended for teachers and other educators who document and asses
 - `BinaryHeapTest.java`: Six tests for the heap, including empty and null rules, the root being inspected without removal, ascending, descending and random insertion keeping the heap property, removal order, removal from any position, and null rejection.
 - `ReviewEntryTest.java`: One test for the priority rule (rating, then submission order, then ID) and for invalid entries.
 - `PriorityReviewServiceTest.java`: Seven tests for the priority review service, including a seven-record exact processing order with ties, submission rules, status changes, empty-queue exceptions, rating changes, synchronization with the collection, and the priority summary.
+- `AdjacencyListGraphTest.java`: Four tests for the graph: an empty graph and added vertices, directed edges and neighbor order, duplicate edges, self-loops and missing vertices, and removing a vertex with its incident edges.
+- `GraphAlgorithmsTest.java`: Seven tests for traversal and path analysis on a known eight-vertex graph with exact BFS and DFS orders, a cycle, an isolated vertex and a separate component, a missing start vertex, reachable and unreachable destinations, valid shortest paths, and a 20,000-vertex chain.
+- `FollowUpServiceTest.java`: Five tests for the follow-up service: same-student rule, date rule, shortest chains and loop rejection, removal through the service including the PENDING rule, and detection of a stale vertex or a broken date order.
 
 ## Resizable Array Implementation
 `DocumentationCollection` stores records in a Documentation array with a separate size counter.
@@ -248,20 +260,62 @@ Milestone 8 adds FR-10: review the documentation with the lowest ratings first.
 | `pendingInPriorityOrder()` | Returns the waiting records in the order they would be reviewed, from a sorted copy. The queue is not changed. |
 | `displayPending()` | Displays the waiting records in priority order, or a message if none are waiting. |
 | `size()`, `isEmpty()` | Number of waiting records, and whether there are none. |
-| `isConsistent()` | Checks stored heap entries against the collection, including heap order, status, rating and duplicate IDs. It does not independently detect missing pending priority entries. |
+| `isConsistent()` | Checks that the queue agrees with the collection. |
 
 ### Priority Review Complexity
 n is the number of records waiting in the priority queue.
 
 | Operation | Binary heap | Unsorted list (comparison) | FIFO queue |
 |---|---|---|---|
-| Add | O(log n) amortized; O(n) on resizing | Θ(1) amortized | Θ(1) |
+| Add | O(log n) | Θ(1) amortized | Θ(1) |
 | Inspect next | Θ(1) | Θ(n) | Θ(1) |
 | Remove next | O(log n) | Θ(n) | Θ(1) |
 | Process all n records | O(n log n) | Θ(n²) | Θ(n) |
 | Change a queued rating | O(n) | Θ(n) | Not supported |
 
-The heap stores Θ(n) references and does not copy the records. Changing a rating costs O(n) because the heap does not say where an arbitrary entry is, so it has to be found by scanning. `pendingInPriorityOrder` sorts a copy, which takes O(n log n) time and Θ(n) extra space. `isConsistent()` takes expected O(n) time and O(n) extra space with hash-based lookups.
+The heap stores Θ(n) references and does not copy the records. Changing a rating costs O(n) because the heap does not say where an arbitrary entry is, so it has to be found by scanning. `pendingInPriorityOrder` sorts a copy, which takes O(n log n) time and Θ(n) extra space.
+
+## Follow-Up Graph and Connected Data (FR-11)
+Milestone 9 adds FR-11: connect documentation records that follow up on earlier records, and answer questions about the chains they form.
+
+- **Model:** each vertex is a documentation ID. A directed edge from A to B means that record B is a follow-up to record A. The graph is directed and unweighted. Self-loops and duplicate edges are not allowed.
+- **Representation:** an adjacency list (`AdjacencyListGraph`): a `LinkedHashMap` from each vertex to a `LinkedHashSet` of its outgoing neighbors. The graph is sparse, so a list stores only the existing links, while an adjacency matrix would need a cell for every pair of records. Neighbors come back in insertion order, so traversal orders are repeatable.
+- **Rules for a follow-up link:** both records exist in the collection; both belong to the same student; the follow-up is dated the same day as, or later than, the original (dates must be yyyy-MM-dd); a record cannot follow itself; and a link that would close a loop is rejected. The graph class itself allows cycles, and the traversals handle them.
+- **Traversal:** breadth-first search uses a queue and marks a vertex when it is queued. Depth-first search uses an explicit stack of neighbor iterators, so a long chain of follow-ups cannot cause a stack overflow. Both visit each reachable vertex once.
+- **Analysis feature:** whether a chain of follow-ups leads from one record to another, the shortest chain (fewest links, found with BFS and rebuilt from predecessor links), and every record that follows from a given record. When there is no connection, the answers are `false` or an empty list.
+- **Synchronization:** the collection owns the records and the graph stores only IDs. Records must be removed through `FollowUpService.removeRecord()`, which removes the record from the collection and its vertex and edges from the graph. A PENDING record cannot be removed, and then the graph is not changed. `isConsistent()` checks that the graph agrees with the collection.
+- **Relationship to the other structures:** the graph supplements the hash index and the tree. It does not replace them.
+
+### Follow-Up Operations
+| Operation | Description |
+|---|---|
+| `addRecord(id)` | Registers a record from the collection as a vertex without any link. |
+| `addFollowUp(original, followUp)` | Adds the link after checking the rules. Returns false if the link exists. Throws IllegalArgumentException if a rule is broken. |
+| `removeFollowUp(original, followUp)` | Removes one link. The records stay. |
+| `removeRecord(id)` | Removes the record from the collection and its vertex and links from the graph. Throws IllegalStateException for a PENDING record and leaves the graph unchanged. |
+| `followUpsOf(id)` | The records that directly follow a record. |
+| `hasFollowUpChain(from, to)` | True if a chain of follow-ups leads from one record to the other. |
+| `shortestChain(from, to)` | The chain with the fewest links, or an empty list. |
+| `allFollowUpsOf(id)` | Every record that follows from a record, in BFS order. |
+| `breadthFirstIds(id)`, `depthFirstIds(id)` | The IDs in traversal order. |
+| `isConsistent()` | Checks that the graph agrees with the collection. |
+
+### Graph Complexity
+V is the number of vertices and E is the number of edges. "Expected" refers to hash-based lookup.
+
+| Operation | Time | Notes |
+|---|---|---|
+| Add vertex | Θ(1) expected | |
+| Add edge | Θ(1) expected | |
+| Check edge | Θ(1) expected | |
+| Retrieve neighbors | Θ(d) | d is the out-degree; a copy is returned |
+| Remove vertex | Θ(V) expected | Every list is checked for edges that end at the vertex |
+| BFS or DFS | Θ(V + E) | Over the reachable part of the graph |
+| Reachability or shortest chain | O(V + E) | One BFS |
+| Add a follow-up | O(V + E) | Includes the loop check |
+| `isConsistent()` | O(V + E(V + E)) | One reachability search per edge |
+
+Graph storage is Θ(V + E). BFS needs a visited set and a queue (O(V)). DFS needs a visited set and a stack of iterators over neighbor snapshots (O(V + E)). A traversal reaches only the part of the graph connected to its start vertex. See `docs/Milestone9_ComplexityAnalysis.md`.
 
 ## Baseline Algorithm
 The student search algorithm uses sequential search to find a student by ID. It checks each student in order and returns the first matching student or null if no match is found.
@@ -315,7 +369,7 @@ The `submitForReview(id)` method also looks up the record by ID. Since Milestone
 See the Milestone 3 Complexity Analysis, the Milestone 4 Report, the Milestone 5 Search and Sorting documents, and the Milestone 6 Performance Analysis for additional explanations.
 
 ## Testing
-The application has 100 automated JUnit 5 tests. All 100 tests passed in BlueJ with zero errors and zero failures.
+The application has 116 automated JUnit 5 tests. All 116 tests passed in BlueJ with zero errors and zero failures.
 
 | Test Class | Number of Tests | Result |
 |---|---|---|
@@ -333,7 +387,10 @@ The application has 100 automated JUnit 5 tests. All 100 tests passed in BlueJ w
 | BinaryHeapTest | 6 | Passed |
 | ReviewEntryTest | 1 | Passed |
 | PriorityReviewServiceTest | 7 | Passed |
-| **Total** | **100** | **All Passed** |
+| AdjacencyListGraphTest | 4 | Passed |
+| GraphAlgorithmsTest | 7 | Passed |
+| FollowUpServiceTest | 5 | Passed |
+| **Total** | **116** | **All Passed** |
 
 The tests cover:
 
@@ -392,6 +449,18 @@ The tests cover:
 - A rating change reordering a queued record, keeping its submission order, rejecting an invalid rating without changing anything, and handling a missing ID.
 - A PENDING record not being removed from the collection, and `isConsistent()` reporting a rating changed directly in the collection.
 - The priority summary listing records in priority order without changing the queue.
+- A new graph being empty, vertices being added and duplicates ignored, and null vertices rejected.
+- Edges being directed (A to B does not give B to A), with neighbors returned in insertion order and the counts correct.
+- A duplicate edge being ignored, and self-loops and missing vertices being rejected without changing the graph.
+- Removing a vertex removing its incoming and outgoing edges and keeping the graph valid.
+- Exact breadth-first and depth-first orders on a known eight-vertex graph under the insertion-order rule.
+- A cycle not causing endless traversal, an isolated vertex returning only itself, another component not being visited, and a missing start vertex being rejected.
+- Reachable and unreachable destinations, shortest paths that start and end at the requested vertices and use real edges, a vertex reaching itself, and a path in a graph with a cycle.
+- Depth-first search on a chain of 20,000 vertices completing without a stack overflow.
+- Follow-ups between different students, a follow-up dated earlier than the original, and a loop being rejected, with equal dates allowed.
+- Shortest follow-up chains and all follow-ups of a record, and the follow-up records being the same objects as in the collection.
+- Removing a record through the follow-up service removing its vertex and links, and a PENDING record not being removed and leaving the graph unchanged.
+- `isConsistent()` detecting a record removed directly from the collection and a date changed after linking.
 
 Fictional student information is used in the tests and application demonstration.
 
@@ -478,11 +547,34 @@ At 5,000 records, removing every record took about 2.01 ms with the heap and abo
 
 Limits of the results: the heap was always measured before the list in each trial, so the JVM may have been warmer for the list. The experiment ran on one computer with three trials per size, and times varied between the two runs. The 1,000 repeated inspections are an arbitrary choice that favors the heap, so the removal times are also reported. Ratings from 1 to 10 produce many ties, and sorted or reverse-sorted ratings were not tested. See the Milestone 8 Performance Analysis for the full interpretation and recommendation.
 
+## Graph Performance Experiment (Milestone 9)
+`GraphPerformanceExperiment` measures breadth-first and depth-first search on directed graphs of increasing size.
+
+- Five sizes (100, 500, 1,000, 2,000, 5,000 vertices). Each size has a sparse graph with E = 2V edges and a denser graph with E = 10V edges, and three trials per algorithm. Both conditions are sparse in the formal sense, because the edge count grows linearly with V; the second is called denser because it has five times as many edges per vertex.
+- Graph generation: every vertex from 1 upward gets one edge from a randomly chosen earlier vertex, so all vertices are reachable from vertex 0, and random edges are added until the graph has exactly E edges. A fixed seed makes the graphs repeatable.
+- BFS and DFS both start at vertex 0 of the same graph. A trial runs the algorithm 20 times and divides the time by 20. The order of the two algorithms alternates between trials, and a warm-up run is discarded.
+- The program records the total time (`System.nanoTime()`), the vertices processed and the edges examined, and a checksum. In every row, the vertices processed equal V and the edges examined equal E.
+- A checksum is used to reduce the risk of the JVM optimizing away the measured work. A checksum does not guarantee that all JVM optimizations are prevented.
+
+Average time per traversal (3 trials):
+
+| Vertices | BFS sparse | BFS denser | DFS sparse | DFS denser |
+|---:|---:|---:|---:|---:|
+| 100 | 0.0510 ms | 0.0712 ms | 0.0596 ms | 0.0970 ms |
+| 500 | 0.1926 ms | 0.3624 ms | 0.2800 ms | 0.3867 ms |
+| 1,000 | 0.3547 ms | 0.8210 ms | 0.4367 ms | 0.9572 ms |
+| 2,000 | 0.9873 ms | 1.2596 ms | 0.9382 ms | 1.8128 ms |
+| 5,000 | 2.0417 ms | 3.9666 ms | 2.2754 ms | 5.1587 ms |
+
+Time rose roughly in proportion to V + E. The denser graphs have five times the edges but took about 1.3 to 2.3 times as long as the sparse graphs, because each vertex also costs time. DFS was slower than BFS on the denser graphs.
+
+Limits of the results: one random graph per size and density, every vertex reachable from the start, one run on one computer, and timings that varied between trials (in 12 of 20 configurations the slowest trial was more than 25 percent slower than the fastest). Only the adjacency list was measured, so representations were not compared. See the Milestone 9 Performance Analysis for the full interpretation.
+
 ## How to Run
 
 ### Run the Application
 1. Open the project in BlueJ. If starting from the GitHub source files, create a BlueJ project and import the Java files from the `src` folder.
-2. Make sure all twenty-six source files are included in the project: Student, ContentArea, Documentation, ReviewStatus, DocumentationCollection, DocumentationQueue, DocumentationReviewService, StudentSearch, DocumentationSearchResult, DocumentationSearch, DocumentationOrderings, DocumentationSortResult, DocumentationSorter, DocumentationPerformanceExperiment, SimpleMap, ChainedHashMap, DocumentationIndex, DocumentationIndexStatistics, DocumentationLookupExperiment, DocumentationTree, DocumentationTreeExperiment, BinaryHeap, ReviewEntry, PriorityReviewService, PriorityReviewExperiment, and StudentDocumentationApp.
+2. Make sure all thirty-two source files are included in the project: Student, ContentArea, Documentation, ReviewStatus, DocumentationCollection, DocumentationQueue, DocumentationReviewService, StudentSearch, DocumentationSearchResult, DocumentationSearch, DocumentationOrderings, DocumentationSortResult, DocumentationSorter, DocumentationPerformanceExperiment, SimpleMap, ChainedHashMap, DocumentationIndex, DocumentationIndexStatistics, DocumentationLookupExperiment, DocumentationTree, DocumentationTreeExperiment, BinaryHeap, ReviewEntry, PriorityReviewService, PriorityReviewExperiment, Graph, AdjacencyListGraph, TraversalResult, GraphAlgorithms, FollowUpService, GraphPerformanceExperiment, and StudentDocumentationApp.
 3. Click Compile.
 4. Right-click `StudentDocumentationApp`.
 5. Select `void main(String[] args)`.
@@ -504,6 +596,7 @@ The BlueJ terminal will display the application demonstration, including:
 - Key-based retrieval through the hash index: found and not-found lookups, a rejected duplicate ID, a rating update seen through the index, and the index structure (capacity, load factor, collisions, longest chain).
 - Tree-based ordered retrieval: tree height, the four traversals, the lowest and highest ID, an ID range, a rejected duplicate, and removal of a leaf, a one-child node and a two-child node.
 - Priority review: an empty priority queue, seven records submitted with tied ratings, the next record inspected without removal, the pending records in priority order, equal ratings ordered by submission, a rating change that moves a record to the front, removal of a pending record being refused, a FIFO submission being refused for a record already queued, and all records processed in priority order.
+- Follow-up graph: an empty graph, seven records with five follow-up links and two unlinked records, the neighbors of a record, breadth-first and depth-first orders, reachability, shortest chains and the no-chain case, rejected links (a loop, an earlier date, a different student, a record following itself, a missing record), a missing start vertex, removal of a pending record being refused, removal through the follow-up service, and the graph being checked against the collection.
 - Two optional questions (a documentation ID to search for, and a sort order). Press Enter at each question to skip it.
 - Confirming that the stored collection and the review queue are unchanged by searching and sorting.
 - Inspecting the next record without removing it.
@@ -514,20 +607,25 @@ The BlueJ terminal will display the application demonstration, including:
 - Searching for a student by ID.
 
 ### Run the Tests
-1. Make sure the fourteen JUnit 5 test classes from the `test` folder are included in the BlueJ project.
+1. Make sure the seventeen JUnit 5 test classes from the `test` folder are included in the BlueJ project.
 2. Compile the project.
 3. Right-click each test class and select Test All, or use the Run Tests option to run all test classes.
-4. Verify that all 100 tests pass with zero errors and zero failures.
+4. Verify that all 116 tests pass with zero errors and zero failures.
 
 ### Run the Performance Experiment
 1. Compile the project.
 2. Right-click `DocumentationPerformanceExperiment` and select `void main(String[] args)`.
 3. The terminal shows the search table and the sort averages. The program writes `Milestone5_SearchResults.csv`, `Milestone5_SortResults.csv` and `Milestone5_SortSummary.csv` to the BlueJ project folder. The copies in the `results/` folder are the files from the run reported here.
 
+### Run the Graph Performance Experiment
+1. Compile the project.
+2. Right-click `GraphPerformanceExperiment` and select `void main(String[] args)`.
+3. The terminal shows the results as CSV. The program writes `graph_performance_results.csv` to the BlueJ project folder. The copy in the `results/` folder, renamed `Milestone9_GraphResults.csv`, is the file from the run reported here.
+
 ### Run the Priority Review Experiment
 1. Compile the project.
 2. Right-click `PriorityReviewExperiment` and select `void main(String[] args)`.
-3. The terminal shows the results as CSV. The program writes `priority_review_results.csv` to the BlueJ project folder. The copy in the `results/` folder is named `Milestone8_PriorityResults.csv` and contains the second run reported here.
+3. The terminal shows the results as CSV. The program writes `priority_review_results.csv` to the BlueJ project folder. The copy in the `results/` folder is the file from the run reported here.
 
 ### Run the Tree-Shape Experiment
 1. Compile the project.
@@ -539,12 +637,26 @@ The BlueJ terminal will display the application demonstration, including:
 2. Right-click `DocumentationLookupExperiment` and select `void main(String[] args)`.
 3. The terminal shows the comparison table. The program writes `Milestone6_RetrievalResults.csv` and `Milestone6_TableStats.csv` to the BlueJ project folder. The copies in the `results/` folder are the files from the run reported here.
 
+## Milestone 9 Documentation
+- [Milestone 9 Report](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/docs/Milestone9Report.docx)
+- [Requirements Update](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/docs/Milestone9Requirements.md)
+- [Graph Design Diagram](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/docs/Milestone9_GraphDiagram.png)
+- [Complexity and Design Analysis](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/docs/Milestone9_ComplexityAnalysis.md)
+- [Performance Analysis](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/docs/Milestone9_PerformanceAnalysis.md)
+- [Graph Performance Chart](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/docs/Milestone9_GraphChart.png)
+- [Graph Performance Results (raw)](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/results/Milestone9_GraphResults.csv)
+- [Performance Output](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/docs/Milestone9_PerformanceOutput.txt)
+- [Application Output](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/docs/Milestone9_ApplicationOutput.txt)
+- [Regression Testing Evidence](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/docs/Milestone9_RegressionEvidence.md)
+- [All Test Results](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/docs/Milestone9_AllTestResults.png)
+- [Compilation Evidence](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/docs/Milestone9_Compilation.png)
+
 ## Milestone 8 Documentation
 - [Milestone 8 Report](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/docs/Milestone8Report.docx)
 - [Requirements Update](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/docs/Milestone8Requirements.md)
 - [Performance Analysis](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/docs/Milestone8_PerformanceAnalysis.md)
 - [Priority Performance Chart](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/docs/Milestone8_PriorityChart.png)
-- [Priority Review Results (raw, second run)](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/results/Milestone8_PriorityResults.csv)
+- [Priority Review Results (raw, second run)](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/results/priority_review_results.csv)
 - [Performance Output](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/docs/Milestone8_PerformanceOutput.txt)
 - [Application Output](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/docs/Milestone8_ApplicationOutput.txt)
 - [Heap Test Results](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/docs/Milestone8_HeapTestResults.png)
@@ -557,7 +669,7 @@ The BlueJ terminal will display the application demonstration, including:
 - [Milestone 7 Report](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/docs/Milestone7Report.docx)
 - [Requirements Update](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/docs/Milestone7Requirements.md)
 - [Performance Analysis](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/docs/Milestone7_PerformanceAnalysis.md)
-- [Tree Height Chart](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/docs/Milestone7_TreeHeightChart%20%283%29.png)
+- [Tree Height Chart](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/docs/Milestone7_TreeHeightChart.png)
 - [Search Performance Chart](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/docs/Milestone7_SearchPerformanceChart.png)
 - [Tree Results (raw)](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/results/Milestone7_TreeResults.csv)
 - [Performance Output](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/docs/Milestone7_PerformanceOutput.txt)
@@ -627,7 +739,7 @@ The BlueJ terminal will display the application demonstration, including:
 - Binary search works only on a copy sorted by ID, and the caller must confirm the order first.
 - A rating-sorted view is out of date after a rating changes and must be sorted again.
 - The documentation array does not shrink after records are removed.
-- Dates are stored as text and are not checked for a valid calendar date.
+- Dates are stored as text and are not checked for a valid calendar date. The follow-up rules need the form yyyy-MM-dd, and a record with another form cannot be linked.
 - `Documentation.toString()` currently displays only the documentation ID, student name, and content area. The application prints its own description of each record when it shows search and sort results.
 - `StudentSearch` assumes that the supplied array does not contain null elements.
 - The Milestone 2 performance plan for student search (10,000 students, ten repetitions) was not carried out. Milestone 5 measured documentation search and sorting instead.
@@ -644,6 +756,12 @@ The BlueJ terminal will display the application demonstration, including:
 - Starvation is possible in the priority queue: a record with a high rating can wait while lower-rated records keep arriving. There is no aging.
 - The priority rule uses the rating only (then submission order and ID). Review date, student and content area are not part of it. Ratings are whole numbers from 1 to 10, so many records tie.
 - The Milestone 8 experiment used five sizes, one computer and three timing trials. The heap was always measured before the unsorted list, so the JVM may have been warmer for the second measurement. Timings varied between the two runs.
+- Records must be removed through `FollowUpService.removeRecord()`. Removing a record directly through `DocumentationCollection` leaves a stale vertex in the follow-up graph. `isConsistent()` detects this and a test covers it. The design was not changed to prevent it.
+- A date changed after a follow-up link was created can break the date order. This is not blocked; `isConsistent()` detects it.
+- A follow-up link joins records of the same student only, and it has no reason or skill attached.
+- Removing a vertex scans every neighbor list, because no reverse edge structure is kept. `isConsistent()` does one reachability search per edge.
+- The graph is directed and unweighted. No cycle-detection algorithm, topological sort, weighted-path algorithm or adjacency matrix was implemented.
+- The Milestone 9 experiment used one random graph per size and density, with every vertex reachable from the start vertex, one run on one computer and three trials per configuration. Timings varied noticeably between trials.
 
 ## Future Development
 Future development may include:
@@ -660,10 +778,13 @@ Future development may include:
 - A priority queue that tracks each entry's position, so a priority change does not need a scan.
 - Urgent review using a deque.
 - Withdrawing a pending record from the review queue.
+- A reverse (incoming) edge structure in the graph, so removing a record does not scan every list.
+- Notifying the graph when a record is removed from the collection, so a stale vertex cannot occur.
+- Connected-component analysis to group related follow-up records into series.
 
 ## AI Use Disclosure
 
-**Milestone 8:** I used ChatGPT to review my Java implementation, check my complexity analysis, and review assignment coverage. I compiled the project in BlueJ, ran all 100 automated tests, and conducted the priority review performance experiment. The reported measurements and testing evidence come from my own BlueJ runs.
+**Milestone 9:** I used ChatGPT to review my proposed graph designs, compare their suitability for my project, review my Java implementation, identify potential issues, check my complexity and performance analyses, and verify alignment with the assignment requirements. I developed the graph design, implementation, automated tests, and documentation. I compiled the project in BlueJ, ran all 116 automated tests, and conducted the graph performance experiment. All reported measurements and execution evidence came from my own runs.
 
 ## Author
 LeAnn Johnson
