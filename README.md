@@ -22,7 +22,7 @@ This project is intended for teachers and other educators who document and asses
 - Milestone 8 adds a custom binary min-heap and a priority review queue that supplements the first-in, first-out review queue. Records with the lowest rating are reviewed first, then by submission order, then by documentation ID. It also adds a service that keeps the priority queue in step with the collection, fourteen new automated tests, an experiment that compares the heap with an unsorted list, and analysis of the results.
 - Milestone 9 adds a directed graph (an adjacency list) that records which documentation record follows up on which earlier record, with breadth-first and depth-first traversal, reachability and shortest follow-up chains, a service that applies the follow-up rules and keeps the graph in step with the collection, sixteen new automated tests, an experiment that measures traversal on sparse and denser graphs, and analysis of the results.
 - Milestone 10 adds no new data structure. It adds a coordinator (`DocumentationSystem`) that applies each change to every structure that must agree, a validator that checks the whole system and reports defects with stable issue codes, a rebuild operation that repairs the derived structures, an integrated demonstration, eighteen new automated tests (integrated workflows, a long sequence, controlled defects with repair, and failure and recovery), a before-and-after comparison of finding a record by ID (linear scan against the existing hash index), a supplemental system experiment, and a report with complexity reconciliation, tradeoffs and review triggers.
-- All 134 automated tests pass.
+- All 134 automated tests pass. This is release candidate RC1.
 
 ## Development Environment
 - Java 21
@@ -353,7 +353,7 @@ For `DocumentationCollection`, n represents the number of documentation records 
 | `size()` | O(1) | O(1) |
 | `isEmpty()` | O(1) | O(1) |
 | `get()` | O(1) | O(1) |
-| `add()` successful | O(1) expected, amortized | O(n) |
+| `add()` successful | O(h + 1) amortized, where h is tree height | O(n) |
 | `findById()` | O(1) | O(n) |
 | `updateRating()` | O(1) | O(n) |
 | `remove()` successful | O(n) | O(n) |
@@ -591,7 +591,7 @@ Limits of the results: one random graph per size and density, every vertex reach
 
 ### Run the Application
 1. Open the project in BlueJ. If starting from the GitHub source files, create a BlueJ project and import the Java files from the `src` folder.
-2. Make sure all thirty-two source files are included in the project: Student, ContentArea, Documentation, ReviewStatus, DocumentationCollection, DocumentationQueue, DocumentationReviewService, StudentSearch, DocumentationSearchResult, DocumentationSearch, DocumentationOrderings, DocumentationSortResult, DocumentationSorter, DocumentationPerformanceExperiment, SimpleMap, ChainedHashMap, DocumentationIndex, DocumentationIndexStatistics, DocumentationLookupExperiment, DocumentationTree, DocumentationTreeExperiment, BinaryHeap, ReviewEntry, PriorityReviewService, PriorityReviewExperiment, Graph, AdjacencyListGraph, TraversalResult, GraphAlgorithms, FollowUpService, GraphPerformanceExperiment, and StudentDocumentationApp.
+2. Make sure all thirty-nine source files are included in the project: Student, ContentArea, Documentation, ReviewStatus, DocumentationCollection, DocumentationQueue, DocumentationReviewService, StudentSearch, DocumentationSearchResult, DocumentationSearch, DocumentationOrderings, DocumentationSortResult, DocumentationSorter, DocumentationPerformanceExperiment, SimpleMap, ChainedHashMap, DocumentationIndex, DocumentationIndexStatistics, DocumentationLookupExperiment, DocumentationTree, DocumentationTreeExperiment, BinaryHeap, ReviewEntry, PriorityReviewService, PriorityReviewExperiment, Graph, AdjacencyListGraph, TraversalResult, GraphAlgorithms, FollowUpService, GraphPerformanceExperiment, StudentDocumentationApp, DocumentationSystem, DocumentationSystemValidator, ValidationIssue, ValidationReport, IntegratedSystemDemo, SystemPerformanceExperiment, and OptimizationComparisonExperiment.
 3. Click Compile.
 4. Right-click `StudentDocumentationApp`.
 5. Select `void main(String[] args)`.
@@ -701,7 +701,8 @@ Validation and rebuilding grew with the number of records overall, but not stead
 3. Each program prints its results and writes two CSV files to the BlueJ project folder (`Milestone10_OptimizationResults.csv` and `Milestone10_OptimizationSummary.csv`, or `Milestone10_SystemResults.csv` and `Milestone10_SystemSummary.csv`). The copies in the `results/` folder are the files from the run reported here. Run the programs one at a time so the console output of each can be saved separately.
 
 ## Milestone 10 Documentation
-- [Milestone 10 Report](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/docs/Milestone10Report.docx)
+- Release: **RC1** (Release Candidate 1, version tag 10.0). [Release Notes](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/RELEASE_NOTES.md) and [Release Review](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/docs/Milestone10_ReleaseReview.md)
+- [Milestone 10 Report](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/docs/Milestone10Report_Final.docx)
 - [Architecture Diagram](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/docs/Milestone10_ArchitectureDiagram.png)
 - [Optimization Comparison Chart](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/docs/Milestone10_OptimizationChart.png)
 - [Optimization Comparison Results (raw)](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/results/Milestone10_OptimizationResults.csv)
@@ -712,6 +713,7 @@ Validation and rebuilding grew with the number of records overall, but not stead
 - [System Experiment Output](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/docs/Milestone10_PerformanceOutput.txt)
 - [Application Output](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/docs/Milestone10_ApplicationOutput.txt)
 - [All Test Results](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/docs/Milestone10_AllTestResults.png)
+- Quality and security review: Section 14 of the Milestone 10 Report.
 
 ### Milestone 10 Limitations
 - Changes made directly on an inner structure, not through `DocumentationSystem`, can leave structures out of step. The validator detects this.
@@ -869,7 +871,7 @@ Future development may include:
 
 **Milestone 9:** I used ChatGPT to review my proposed graph designs, compare their suitability for my project, review my Java implementation, identify potential issues, check my complexity and performance analyses, and verify alignment with the assignment requirements. I developed the graph design, implementation, automated tests, and documentation. I compiled the project in BlueJ, ran all 116 automated tests, and conducted the graph performance experiment. All reported measurements and execution evidence came from my own runs.
 
-**Milestone 10:** 
+**Milestone 10:** I used ChatGPT to review my Java code, identify potential implementation issues, explain data structure, and review performance results. I compiled the project, ran all 134 tests in BlueJ, collected the performance measurements on my computer, and verified the release candidate using a separate project copy. I reviewed the final code, verified the results, and approved all the technical decisions and conclusions.
 
 ## Author
 LeAnn Johnson
