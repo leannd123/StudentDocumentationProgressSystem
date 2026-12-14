@@ -1,0 +1,42 @@
+=== Student Documentation & Progress System: integrated demo ===
+
+1. Add six records (IDs added out of order)
+   IDs in order (from the tree): [1, 2, 3, 4, 5, 6]
+   Find ID 4 (hash index): rating 4
+   Duplicate ID rejected: Duplicate documentation ID
+
+2. Follow-up links and graph operations
+   Follow-up links: 3
+   Chain 1 to 6 exists: true
+   Chain 6 to 1 exists: false
+   Shortest chain 1 to 4: [1, 2, 4]
+   Link 6 -> 4 rejected: This follow-up would create a loop
+   Link 1 -> 3 rejected: A follow-up must belong to the same student
+
+3. Priority review (lowest rating first)
+   Next to review: 2
+   After changing the rating of 3 to 1, next to review: 3
+   Processed: 3
+
+4. First-in, first-out review
+   Processed: 5
+
+5. Removal
+   Remove 4 rejected: Cannot remove a record that is waiting for review
+   Remove 3 (reviewed): true
+
+6. Report and validation
+Records: 5 (NOT_SUBMITTED 0, PENDING 4, REVIEWED 1)
+First-in, first-out queue: 1
+Priority queue: 3
+Follow-up links: 3
+Average rating: 4.40
+   Validation: VALID (0 issues)
+
+7. Controlled defect: change a rating through the collection, bypassing the priority queue
+   Validation: INVALID (1 issues)
+  STALE_PRIORITY_ENTRY [PriorityReviewService] 1: Entry rating 7 differs from the record's rating 1.
+
+8. Repair: rebuild the derived structures
+   Validation: VALID (0 issues)
+   Next to review: 1
