@@ -1,0 +1,345 @@
+Project: Student Documentation & Progress System
+Current Stage: Milestone 9
+Linear Workflow Processing: Documentation Review Queue
+Searching and Sorting: ID search, rating order
+Key-Based Retrieval: hash index by documentation ID
+Tree-Based Retrieval: BST by documentation ID
+Priority Review: lowest rating first (heap)
+Connected Data: follow-up graph (BFS, DFS)
+
+All Documentation Records:
+Documentation ID: 1001, Student: Emma, Content Area: Mathematics
+Documentation ID: 1002, Student: Emma, Content Area: Social Emotional
+Documentation ID: 1003, Student: Noah, Content Area: Mathematics
+
+Retrieve Record by Index:
+Documentation ID: 1001, Student: Emma, Content Area: Mathematics
+
+Find Record by ID:
+Documentation ID: 1002, Student: Emma, Content Area: Social Emotional
+
+Update Documentation Rating:
+Documentation ID: 1001, Student: Emma, Content Area: Mathematics
+Updated rating: 10
+
+Average Rating:
+9.0
+
+=== Documentation Review Workflow ===
+
+Submit Records 1001, 1002, 1003, 1004:
+Pending records: 4
+
+Review Queue (oldest first):
+1. Documentation ID: 1001, Student: Emma, Content Area: Mathematics
+2. Documentation ID: 1002, Student: Emma, Content Area: Social Emotional
+3. Documentation ID: 1003, Student: Noah, Content Area: Mathematics
+4. Documentation ID: 1004, Student: Noah, Content Area: Social Emotional
+
+=== Milestone 5: Searching and Sorting ===
+The review queue above still holds the four PENDING records. Sequential search reads the stored
+collection without changing it. Binary search and both sorts work on copies. Neither the stored
+collection nor the review queue is changed.
+
+--- Search by documentation ID ---
+
+Search for ID 1003:
+  Sequential search (stored order): found after 3 comparison(s)
+    ID 1003 | Rating 9 | Noah | Mathematics | PENDING
+  Binary search (copy sorted by ID): found after 2 comparison(s)
+    ID 1003 | Rating 9 | Noah | Mathematics | PENDING
+  Hash index lookup (equals checks): found after 1 comparison(s)
+    ID 1003 | Rating 9 | Noah | Mathematics | PENDING
+  All three lookups agree: true
+
+Search for ID 9999:
+  Sequential search (stored order): not found after 4 comparison(s)
+  Binary search (copy sorted by ID): not found after 3 comparison(s)
+  Hash index lookup (equals checks): not found after 1 comparison(s)
+  All three lookups agree: true
+
+--- Sort by rating (highest first, then ID) ---
+
+Sort by rating (highest first), then ID:
+  Before (stored order):
+    ID 1001 | Rating 10 | Emma | Mathematics | PENDING
+    ID 1002 | Rating 8 | Emma | Social Emotional | PENDING
+    ID 1003 | Rating 9 | Noah | Mathematics | PENDING
+    ID 1004 | Rating 8 | Noah | Social Emotional | PENDING
+  After insertion sort: 4 comparisons, 1 shifts
+    ID 1001 | Rating 10 | Emma | Mathematics | PENDING
+    ID 1003 | Rating 9 | Noah | Mathematics | PENDING
+    ID 1002 | Rating 8 | Emma | Social Emotional | PENDING
+    ID 1004 | Rating 8 | Noah | Social Emotional | PENDING
+  After merge sort: 5 comparisons, 16 copies
+    ID 1001 | Rating 10 | Emma | Mathematics | PENDING
+    ID 1003 | Rating 9 | Noah | Mathematics | PENDING
+    ID 1002 | Rating 8 | Emma | Social Emotional | PENDING
+    ID 1004 | Rating 8 | Noah | Social Emotional | PENDING
+  Both algorithms give the same order: true
+  Stored collection order unchanged: true
+
+Update the rating of record 1004 to 10. A rating change makes an earlier rating-sorted view out of date, so the records are sorted again:
+
+Sort by rating (highest first), then ID:
+  Before (stored order):
+    ID 1001 | Rating 10 | Emma | Mathematics | PENDING
+    ID 1002 | Rating 8 | Emma | Social Emotional | PENDING
+    ID 1003 | Rating 9 | Noah | Mathematics | PENDING
+    ID 1004 | Rating 10 | Noah | Social Emotional | PENDING
+  After insertion sort: 6 comparisons, 3 shifts
+    ID 1001 | Rating 10 | Emma | Mathematics | PENDING
+    ID 1004 | Rating 10 | Noah | Social Emotional | PENDING
+    ID 1003 | Rating 9 | Noah | Mathematics | PENDING
+    ID 1002 | Rating 8 | Emma | Social Emotional | PENDING
+  After merge sort: 5 comparisons, 16 copies
+    ID 1001 | Rating 10 | Emma | Mathematics | PENDING
+    ID 1004 | Rating 10 | Noah | Social Emotional | PENDING
+    ID 1003 | Rating 9 | Noah | Mathematics | PENDING
+    ID 1002 | Rating 8 | Emma | Social Emotional | PENDING
+  Both algorithms give the same order: true
+  Stored collection order unchanged: true
+
+--- Sort by documentation ID ---
+
+Sort by documentation ID (lowest first):
+  Before (stored order):
+    ID 1001 | Rating 10 | Emma | Mathematics | PENDING
+    ID 1002 | Rating 8 | Emma | Social Emotional | PENDING
+    ID 1003 | Rating 9 | Noah | Mathematics | PENDING
+    ID 1004 | Rating 10 | Noah | Social Emotional | PENDING
+  After insertion sort: 3 comparisons, 0 shifts
+    ID 1001 | Rating 10 | Emma | Mathematics | PENDING
+    ID 1002 | Rating 8 | Emma | Social Emotional | PENDING
+    ID 1003 | Rating 9 | Noah | Mathematics | PENDING
+    ID 1004 | Rating 10 | Noah | Social Emotional | PENDING
+  After merge sort: 4 comparisons, 16 copies
+    ID 1001 | Rating 10 | Emma | Mathematics | PENDING
+    ID 1002 | Rating 8 | Emma | Social Emotional | PENDING
+    ID 1003 | Rating 9 | Noah | Mathematics | PENDING
+    ID 1004 | Rating 10 | Noah | Social Emotional | PENDING
+  Both algorithms give the same order: true
+  Stored collection order unchanged: true
+
+=== Milestone 6: Key-Based Retrieval ===
+The collection keeps a hash index (separate chaining) from documentation ID to the stored record.
+It holds the same objects as the array, not copies, and the collection updates it on add and remove.
+
+--- Lookup by ID through the index ---
+ID 1003: found after 1 equals check(s) | ID 1003 | Rating 9 | Noah | Mathematics | PENDING
+ID 9999: not found after 1 equals check(s)
+
+--- Duplicate ID is rejected ---
+Rejected: Duplicate documentation ID
+Size before: 4, after: 4
+Original record 1001 kept: true
+
+--- Rating update is seen through the index ---
+Rating of 1003 via index: 6
+Rating of 1003 via array: 6
+
+--- Index structure ---
+Records: 4, capacity: 11, load factor: 0.36, resizes: 0
+Used buckets: 4, collisions: 0, longest chain: 1
+
+=== Milestone 7: Documentation ID Tree ===
+The collection keeps a binary search tree ordered by documentation ID. It holds the same objects as the array and is updated on add and remove.
+
+--- Insertion in this order: [1040, 1020, 1070, 1010, 1030, 1050, 1090, 1060] ---
+Records: 8, tree height: 3
+Array order is unchanged: 1040, 1020, 1070 ...
+
+--- Traversals (IDs) ---
+Preorder:    [1040, 1020, 1010, 1030, 1070, 1050, 1060, 1090]
+Inorder:     [1010, 1020, 1030, 1040, 1050, 1060, 1070, 1090]
+Postorder:   [1010, 1030, 1020, 1060, 1050, 1090, 1070, 1040]
+Level order: [1040, 1020, 1070, 1010, 1030, 1050, 1090, 1060]
+
+--- Lowest, highest and range ---
+Lowest ID: 1010
+Highest ID: 1090
+IDs from 1025 to 1065: [1030, 1040, 1050, 1060]
+
+--- Duplicate ID is rejected ---
+Rejected: Duplicate documentation ID
+Records: 8
+
+--- Removal keeps the tree in step ---
+Removed leaf ID 1010: true -> inorder [1020, 1030, 1040, 1050, 1060, 1070, 1090], height 3
+Removed one child ID 1050: true -> inorder [1020, 1030, 1040, 1060, 1070, 1090], height 2
+Removed two children ID 1070: true -> inorder [1020, 1030, 1040, 1060, 1090], height 2
+Remove ID 1010 again: false
+Tree consistent with the collection: true
+
+=== Milestone 8: Priority Review Queue ===
+Records are reviewed lowest rating first. If the ratings are equal, the record submitted earlier comes first; then the lower documentation ID.
+
+--- Empty queue ---
+Records waiting: 0
+Peek: No records are waiting for priority review
+Process: No records are waiting for priority review
+
+--- Submit records for priority review ---
+Submitted ID 1203 (rating 5). Next to review: ID 1203
+Submitted ID 1201 (rating 8). Next to review: ID 1203
+Submitted ID 1206 (rating 3). Next to review: ID 1206
+Submitted ID 1202 (rating 5). Next to review: ID 1206
+Submitted ID 1205 (rating 9). Next to review: ID 1206
+Submitted ID 1204 (rating 3). Next to review: ID 1206
+Submitted ID 1207 (rating 7). Next to review: ID 1206
+
+Records waiting: 7
+Next record (not removed): ID 1206
+Records waiting: 7
+
+--- Pending records in priority order ---
+1. ID 1206 | rating 3 | submission 3 | Emma
+2. ID 1204 | rating 3 | submission 6 | Emma
+3. ID 1203 | rating 5 | submission 1 | Emma
+4. ID 1202 | rating 5 | submission 4 | Emma
+5. ID 1207 | rating 7 | submission 7 | Emma
+6. ID 1201 | rating 8 | submission 2 | Emma
+7. ID 1205 | rating 9 | submission 5 | Emma
+Queue unchanged, records waiting: 7
+
+--- Equal ratings use submission order ---
+IDs 1206 and 1204 both have rating 3. 1206 was submitted first, so it comes before 1204.
+IDs 1203 and 1202 both have rating 5. 1203 was submitted first, so it comes before 1202.
+
+--- Priority change ---
+ID 1205 has rating 9. Update its rating to 2.
+Next record: ID 1205
+Queue consistent with the collection: true
+
+--- Synchronization with other structures ---
+Remove pending ID 1205: Cannot remove a record that is waiting for review
+Submit ID 1205 to the FIFO queue: Record is already waiting for review
+
+--- Process in priority order ---
+1. ID 1205 (rating 2) is now REVIEWED
+2. ID 1206 (rating 3) is now REVIEWED
+3. ID 1204 (rating 3) is now REVIEWED
+4. ID 1203 (rating 5) is now REVIEWED
+5. ID 1202 (rating 5) is now REVIEWED
+6. ID 1207 (rating 7) is now REVIEWED
+7. ID 1201 (rating 8) is now REVIEWED
+
+Records waiting: 0
+No records are waiting for priority review.
+Records still in the collection: 7
+Queue consistent with the collection: true
+
+=== Milestone 9: Follow-Up Graph ===
+A vertex is a documentation ID. An edge from A to B means record B is a follow-up to record A. Neighbors are listed in the order the links were added.
+
+--- Empty graph ---
+The follow-up graph is empty.
+
+--- Add records and follow-up links ---
+ID 1301 -> [1302, 1303]
+ID 1302 -> [1304]
+ID 1303 -> [1304]
+ID 1304 -> [1305]
+ID 1305 -> []
+ID 1306 -> []
+ID 1307 -> []
+Records: 7, follow-up links: 5
+
+--- Neighbors of ID 1301 ---
+[1302, 1303]
+
+--- Traversal from ID 1301 ---
+Breadth-first: [1301, 1302, 1303, 1304, 1305]
+Depth-first:   [1301, 1302, 1304, 1305, 1303]
+
+--- Reachability and path ---
+1301 can reach 1305: true
+Shortest chain 1301 to 1305: [1301, 1302, 1304, 1305]
+All follow-ups of 1302: [1304, 1305]
+1301 can reach 1306: false
+Shortest chain 1301 to 1306: [] (no chain)
+1305 can reach 1301: false
+Chain from 1304 to 1304: [1304]
+Traversal from isolated ID 1306: [1306]
+
+--- Rejected follow-ups ---
+1302 and 1303 have the same date, so a link between them is allowed.
+Follow-up 1302 to 1303 was accepted.
+Rejected 1303 to 1302 (closes a loop): This follow-up would create a loop
+Rejected 1305 to 1301 (1301 is dated earlier than 1305): A follow-up cannot be dated before the original record
+Rejected 1301 to 1307 (different student): A follow-up must belong to the same student
+Rejected 1301 to 1301 (a record following itself): A record cannot follow up on itself
+Rejected 1301 to 9999 (missing record): No record with ID 9999
+
+--- Missing start vertex ---
+Traversal from 9999: vertex is not in the graph: 9999
+
+--- Synchronization with the collection ---
+Graph consistent with the collection: true
+Remove pending ID 1304: Cannot remove a record that is waiting for review
+ID 1304 is still in the graph: true
+Remove ID 1303 through the follow-up service: true
+In collection: false, in graph: false, links: 3
+Graph consistent with the collection: true
+
+ID 1306 removed directly from the collection. Graph consistent: false
+After removing it through the service. Graph consistent: true
+
+--- Graph summary ---
+ID 1301 -> [1302]
+ID 1302 -> [1304]
+ID 1304 -> [1305]
+ID 1305 -> []
+ID 1307 -> []
+Records: 5, follow-up links: 3
+
+--- Try it yourself (press Enter at each question to skip it) ---
+Documentation ID to search for: 
+Sort criterion (1 = rating then ID, 2 = ID): 
+
+Review Queue after searching and sorting (unchanged, oldest first):
+1. Documentation ID: 1001, Student: Emma, Content Area: Mathematics
+2. Documentation ID: 1002, Student: Emma, Content Area: Social Emotional
+3. Documentation ID: 1003, Student: Noah, Content Area: Mathematics
+4. Documentation ID: 1004, Student: Noah, Content Area: Social Emotional
+Pending records: 4
+
+Next Record to Review (not removed):
+Documentation ID: 1001, Student: Emma, Content Area: Mathematics
+Pending records: 4
+
+Process First Record:
+Reviewed: Documentation ID: 1001, Student: Emma, Content Area: Mathematics
+Status: REVIEWED
+Pending records: 3
+
+Process Remaining Records:
+Reviewed: Documentation ID: 1002, Student: Emma, Content Area: Social Emotional (REVIEWED)
+Reviewed: Documentation ID: 1003, Student: Noah, Content Area: Mathematics (REVIEWED)
+Reviewed: Documentation ID: 1004, Student: Noah, Content Area: Social Emotional (REVIEWED)
+
+Original Collection After Review:
+Records still stored: 4
+1001 - REVIEWED
+1002 - REVIEWED
+1003 - REVIEWED
+1004 - REVIEWED
+
+Process Empty Queue:
+Cannot process: The review queue is empty.
+
+Remove Documentation Record:
+Documentation ID: 1001, Student: Emma, Content Area: Mathematics
+Documentation ID: 1003, Student: Noah, Content Area: Mathematics
+Documentation ID: 1004, Student: Noah, Content Area: Social Emotional
+Remaining records: 3
+
+After removal, the hash index agrees:
+Lookup of ID 1002: not found after 0 equals check(s)
+Lookup of ID 1003: found after 1 equals check(s) | ID 1003 | Rating 6 | Noah | Mathematics | REVIEWED
+Indexed records: 3 (collection size 3)
+Remove ID 1002 again: false
+ID tree after removal: 3 records, height 2, consistent with the collection: true
+
+Student Search:
+Found: Noah, Age 5, Oak School, Class A
