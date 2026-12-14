@@ -75,6 +75,24 @@ public class GraphAlgorithmsTest
 
         assertEquals(List.of("A", "B", "D", "E", "G", "H", "C", "F"),
             result.order());
+
+        // A very long path must not overflow the call stack.
+        Graph<Integer> chain = new AdjacencyListGraph<>();
+
+        for (int i = 0; i < 20000; i++)
+        {
+            chain.addVertex(i);
+        }
+
+        for (int i = 1; i < 20000; i++)
+        {
+            chain.addEdge(i - 1, i);
+        }
+
+        TraversalResult<Integer> deep = GraphAlgorithms.depthFirst(chain, 0);
+
+        assertEquals(20000, deep.order().size());
+        assertEquals(19999, deep.levelOf(19999));
     }
 
     @Test
