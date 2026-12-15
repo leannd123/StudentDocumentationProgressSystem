@@ -353,7 +353,7 @@ For `DocumentationCollection`, n represents the number of documentation records 
 | `size()` | O(1) | O(1) |
 | `isEmpty()` | O(1) | O(1) |
 | `get()` | O(1) | O(1) |
-| `add()` successful | O(h + 1) amortized, where h is tree height | O(n) |
+| `add()` successful | O(1) expected, amortized | O(n) |
 | `findById()` | O(1) | O(n) |
 | `updateRating()` | O(1) | O(n) |
 | `remove()` successful | O(n) | O(n) |
@@ -591,7 +591,7 @@ Limits of the results: one random graph per size and density, every vertex reach
 
 ### Run the Application
 1. Open the project in BlueJ. If starting from the GitHub source files, create a BlueJ project and import the Java files from the `src` folder.
-2. Make sure all thirty-nine source files are included in the project: Student, ContentArea, Documentation, ReviewStatus, DocumentationCollection, DocumentationQueue, DocumentationReviewService, StudentSearch, DocumentationSearchResult, DocumentationSearch, DocumentationOrderings, DocumentationSortResult, DocumentationSorter, DocumentationPerformanceExperiment, SimpleMap, ChainedHashMap, DocumentationIndex, DocumentationIndexStatistics, DocumentationLookupExperiment, DocumentationTree, DocumentationTreeExperiment, BinaryHeap, ReviewEntry, PriorityReviewService, PriorityReviewExperiment, Graph, AdjacencyListGraph, TraversalResult, GraphAlgorithms, FollowUpService, GraphPerformanceExperiment, StudentDocumentationApp, DocumentationSystem, DocumentationSystemValidator, ValidationIssue, ValidationReport, IntegratedSystemDemo, SystemPerformanceExperiment, and OptimizationComparisonExperiment.
+2. Make sure all thirty-two source files are included in the project: Student, ContentArea, Documentation, ReviewStatus, DocumentationCollection, DocumentationQueue, DocumentationReviewService, StudentSearch, DocumentationSearchResult, DocumentationSearch, DocumentationOrderings, DocumentationSortResult, DocumentationSorter, DocumentationPerformanceExperiment, SimpleMap, ChainedHashMap, DocumentationIndex, DocumentationIndexStatistics, DocumentationLookupExperiment, DocumentationTree, DocumentationTreeExperiment, BinaryHeap, ReviewEntry, PriorityReviewService, PriorityReviewExperiment, Graph, AdjacencyListGraph, TraversalResult, GraphAlgorithms, FollowUpService, GraphPerformanceExperiment, and StudentDocumentationApp.
 3. Click Compile.
 4. Right-click `StudentDocumentationApp`.
 5. Select `void main(String[] args)`.
@@ -701,9 +701,11 @@ Validation and rebuilding grew with the number of records overall, but not stead
 3. Each program prints its results and writes two CSV files to the BlueJ project folder (`Milestone10_OptimizationResults.csv` and `Milestone10_OptimizationSummary.csv`, or `Milestone10_SystemResults.csv` and `Milestone10_SystemSummary.csv`). The copies in the `results/` folder are the files from the run reported here. Run the programs one at a time so the console output of each can be saved separately.
 
 ## Milestone 10 Documentation
+- [Final Project Report](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/docs/FinalProjectReport.docx)
 - Release: **RC1** (Release Candidate 1, version tag 10.0). [Release Notes](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/RELEASE_NOTES.md) and [Release Review](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/docs/Milestone10_ReleaseReview.md)
-- [Milestone 10 Report](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/docs/Milestone10Report_Final.docx)
+- [Milestone 10 Report](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/docs/Milestone10Report.docx)
 - [Architecture Diagram](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/docs/Milestone10_ArchitectureDiagram.png)
+- [System Experiment Chart](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/docs/Milestone10_SystemChart.png)
 - [Optimization Comparison Chart](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/docs/Milestone10_OptimizationChart.png)
 - [Optimization Comparison Results (raw)](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/results/Milestone10_OptimizationResults.csv)
 - [Optimization Comparison Summary](https://github.com/leannd123/StudentDocumentationProgressSystem/blob/main/results/Milestone10_OptimizationSummary.csv)
