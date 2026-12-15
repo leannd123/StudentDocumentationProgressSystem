@@ -41,7 +41,7 @@ import java.util.Random;
  */
 public class SystemPerformanceExperiment
 {
-    private static final int[] SIZES = { 1000, 5000, 10000, 20000 };
+    private static final int[] SIZES = { 1000, 2500, 5000, 10000, 20000 };
     private static final int WARMUP_TRIALS = 2;
     private static final int TRIALS = 7;
     private static final int WORKFLOWS = 1000;
